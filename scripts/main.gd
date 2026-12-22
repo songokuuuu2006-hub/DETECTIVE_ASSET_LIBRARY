@@ -33,6 +33,15 @@ var chapter_one_complete := false
 var traffic_vehicles: Array[CharacterBody3D] = []
 var driving := false
 var vehicle_hint_label: Label
+var clock_label: Label
+var weather_label: Label
+var world_environment: Environment
+var sun_light: DirectionalLight3D
+var world_minutes := 8 * 60 + 15
+var clock_tick := 0.0
+var weather_tick := 0.0
+var current_weather := "sunny"
+var traffic_signal_lights: Array[MeshInstance3D] = []
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -65,14 +74,14 @@ func _process(delta: float) -> void:
    mini_map.player_position=Vector2(player.global_position.x,player.global_position.z)
    mini_map.target_position=Vector2(waypoint.x,waypoint.z)
    mini_map.queue_redraw()
-  if player.global_position.distance_to(last_step_position)>0.9:
+  if player.global_position.distance_to(last_step_position)>0.9 and not driving:
    step_timer += delta
    if step_timer>0.34:
     audio_manager.play_footstep()
     step_timer=0.0
-    vehicle_hint_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))
- vehicle_hint_label.position=Vector2(420,630); vehicle_hint_label.size=Vector2(430,34)
- last_step_position=player.global_position
+  last_step_position=player.global_position
+ if game_started:
+  _tick_world_clock(delta)
 
 func _ready() -> void:
  _load_settings()
@@ -220,6 +229,126 @@ func _make_moroccan_building(pos: Vector3,color: Color,index: int) -> void:
   _make_box("ShopAwning",pos+Vector3(0,2.25,-5.35),Vector3(4.0,0.16,1.35),Color(0.64,0.17,0.13))
   for stripe in range(5):
    _make_box("AwningStripe",pos+Vector3(-1.6+float(stripe)*0.8,2.16,-5.35),Vector3(0.06,0.08,1.32),Color(0.92,0.83,0.67))
+
+
+func _add_road_safety_and_signage() -> void:
+ # Zebra crossing across the main road.
+ for i in range(11):
+  _make_box("PedestrianCrossingStripe",Vector3(-5.0+float(i)*1.0,0.035,8.0),Vector3(0.58,0.045,2.2),Color(0.91,0.91,0.86))
+ # Stop line and simple traffic-light poles at both sides.
+ _make_box("StopLine",Vector3(0,0.04,6.45),Vector3(11.0,0.05,0.18),Color(0.92,0.90,0.82))
+ for side in [-1.0,1.0]:
+  var pole_x:=side*6.4
+  _make_box("TrafficSignalPole",Vector3(pole_x,2.0,5.2),Vector3(0.16,4.0,0.16),Color(0.12,0.13,0.14))
+  _make_box("TrafficSignalHousing",Vector3(pole_x,3.55,5.2),Vector3(0.48,1.25,0.38),Color(0.055,0.06,0.065))
+  for lamp_i in range(3):
+   var lamp:=MeshInstance3D.new()
+   var sphere:=SphereMesh.new()
+   sphere.radius=0.14
+   sphere.height=0.28
+   lamp.mesh=sphere
+   lamp.position=Vector3(pole_x,3.95-float(lamp_i)*0.39,4.98)
+   lamp.material_override=_material(Color(0.45,0.06,0.04) if lamp_i==0 else (Color(0.48,0.34,0.05) if lamp_i==1 else Color(0.04,0.36,0.12)))
+   add_child(lamp)
+   traffic_signal_lights.append(lamp)
+  _make_box("PedestrianSign",Vector3(side*5.8,2.4,7.2),Vector3(0.75,0.75,0.12),Color(0.08,0.30,0.56))
+  var sign_text:=Label3D.new()
+  sign_text.text="🚶"
+  sign_text.font_size=48
+  sign_text.position=Vector3(side*5.8,2.38,7.11)
+  add_child(sign_text)
+ # Moroccan-style small business signs with randomized local names.
+ var shop_names=["بقال كمال","حلاق سعيد","حمام النخيل","مخبزة الأمل","متجر الياسمين","مقهى الأطلس","صيدلية الشفاء","خياطة فاطمة","جزارة الحي","مسجد النور"]
+ var rng:=RandomNumberGenerator.new()
+ rng.randomize()
+ for i in range(10):
+  var side:= -1.0 if i%2==0 else 1.0
+  var z:=-25.0+float(i)*5.0
+  var sign:=Label3D.new()
+  sign.text=shop_names[rng.randi_range(0,shop_names.size()-1)]
+  sign.font_size=34
+  sign.pixel_size=0.012
+  sign.modulate=Color(1.0,0.92,0.72)
+  sign.outline_size=8
+  sign.position=Vector3(side*10.5,2.55,z-4.72)
+  sign.rotation_degrees.y=0
+  add_child(sign)
+ # Street-name plates and speed-limit boards.
+ for side in [-1.0,1.0]:
+  _make_box("StreetNamePlate",Vector3(side*7.55,3.0,-17.0),Vector3(0.16,0.65,2.8),Color(0.05,0.34,0.28))
+  var street_name:=Label3D.new()
+  street_name.text="شارع الوحدة"
+  street_name.font_size=28
+  street_name.position=Vector3(side*7.43,3.0,-17.0)
+  street_name.rotation_degrees.y=90 if side<0 else -90
+  add_child(street_name)
+
+func _tick_world_clock(delta: float) -> void:
+ clock_tick+=delta
+ weather_tick+=delta
+ if clock_tick>=3.0:
+  clock_tick=0.0
+  world_minutes=(world_minutes+1)%1440
+  _apply_day_night()
+  _refresh_clock_labels()
+ if weather_tick>=75.0:
+  weather_tick=0.0
+  _choose_weather(false)
+ _animate_traffic_signals()
+
+func _apply_day_night() -> void:
+ var hour:=int(world_minutes/60)
+ var daylight:=1.0
+ if hour<6 or hour>=19:
+  daylight=0.12
+ elif hour<8:
+  daylight=0.12+float(hour-6)*0.38
+ elif hour>=17:
+  daylight=1.0-float(hour-17)*0.42
+ daylight=clampf(daylight,0.10,1.0)
+ if is_instance_valid(sun_light):
+  sun_light.light_energy=daylight*(0.65 if current_weather=="fog" or current_weather=="rain" else 1.05)
+  sun_light.rotation_degrees=Vector3(-18.0- daylight*48.0,-32,0)
+ if world_environment:
+  world_environment.ambient_light_energy=0.18+daylight*0.58
+  world_environment.ambient_light_color=Color(0.20,0.25,0.38).lerp(Color(0.68,0.70,0.72),daylight)
+  world_environment.fog_enabled=current_weather=="fog"
+  world_environment.fog_light_color=Color(0.58,0.63,0.68)
+  world_environment.fog_density=0.018 if current_weather=="fog" else 0.0
+
+func _choose_weather(initial: bool) -> void:
+ var options=["sunny","windy","cloudy","fog","rain","winter"]
+ var rng:=RandomNumberGenerator.new()
+ rng.randomize()
+ current_weather=options[rng.randi_range(0,options.size()-1)]
+ if current_weather=="winter":
+  current_weather="windy"
+ _apply_day_night()
+ _refresh_clock_labels()
+
+func _animate_traffic_signals() -> void:
+ if traffic_signal_lights.is_empty(): return
+ var phase:=int(Time.get_ticks_msec()/1000)%18
+ var active_index:=0 if phase<8 else (1 if phase<10 else 2)
+ for i in range(traffic_signal_lights.size()):
+  var lamp:=traffic_signal_lights[i]
+  if not is_instance_valid(lamp): continue
+  var color:=Color(0.95,0.08,0.04) if active_index==0 else (Color(0.95,0.65,0.06) if active_index==1 else Color(0.05,0.9,0.18))
+  var mat:=lamp.material_override as StandardMaterial3D
+  if mat:
+   mat.albedo_color=color if i%3==active_index else Color(0.10,0.11,0.12)
+   mat.emission_enabled=true
+   mat.emission=mat.albedo_color
+   mat.emission_energy_multiplier=0.6
+
+func _refresh_clock_labels() -> void:
+ if not is_instance_valid(clock_label): return
+ var hour:=int(world_minutes/60)
+ var minute:=world_minutes%60
+ clock_label.text="%02d:%02d"%[hour,minute]
+ if is_instance_valid(weather_label):
+  var names={"ar":{"sunny":"مشمس","windy":"رياح","cloudy":"غائم","fog":"ضباب","rain":"ممطر","winter":"شتاء"},"fr":{"sunny":"Ensoleillé","windy":"Vent","cloudy":"Nuageux","fog":"Brouillard","rain":"Pluie","winter":"Hiver"},"en":{"sunny":"Sunny","windy":"Windy","cloudy":"Cloudy","fog":"Fog","rain":"Rain","winter":"Winter"},"it":{"sunny":"Soleggiato","windy":"Ventoso","cloudy":"Nuvoloso","fog":"Nebbia","rain":"Pioggia","winter":"Inverno"},"es":{"sunny":"Soleado","windy":"Ventoso","cloudy":"Nublado","fog":"Niebla","rain":"Lluvia","winter":"Invierno"}}
+  weather_label.text=str(names.get(current_language,names["ar"]).get(current_weather,current_weather))
 
 func _make_street_lamp(pos: Vector3) -> void:
  _make_box("LampPost",pos+Vector3(0,2.0,0),Vector3(0.12,4.0,0.12),Color(0.12,0.15,0.16))
