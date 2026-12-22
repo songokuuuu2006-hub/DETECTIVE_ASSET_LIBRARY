@@ -256,7 +256,9 @@ func _interact() -> void:
  if player.global_position.distance_to(Vector3(-3,0,-5))<3.0:
   if not evidence_collected:
    evidence_collected=true
+   _save_settings()
    dialogue_label.text=tr_text("evidence")+"\n"+tr_text("found")
+   _refresh_objective()
   else:
    dialogue_label.text=tr_text("found")
  elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
@@ -264,6 +266,32 @@ func _interact() -> void:
   dialogue_label.text=tr_text("witness")
  else:
   dialogue_label.text=tr_text("too_far")
+
+func _objective_text() -> String:
+ if second_clue_found:
+  return "اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."
+ if evidence_collected:
+  return "الهدف: استجوب الشاهد قرب الزقاق."
+ return "الهدف: ابحث عن الدليل قرب المتجر."
+
+func _refresh_objective() -> void:
+ if is_instance_valid(objective_label):
+  objective_label.text=_objective_text()
+
+func _show_case_file() -> void:
+ if not is_instance_valid(dialogue_label):
+  return
+ if not evidence_collected and not witness_questioned:
+  dialogue_label.text="ملف القضية فارغ حالياً."
+  return
+ var lines := ["حالة الملف: "+("مكتمل" if second_clue_found else "قيد التحقيق")]
+ if evidence_collected:
+  lines.append("الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.")
+ if witness_questioned:
+  lines.append("الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.")
+ if second_clue_found:
+  lines.append("معلومة إضافية: الرقم على القصاصة يبدأ بـ 27.")
+ dialogue_label.text="\\n".join(lines)
 
 func _panel(parent: Control,anchor: Vector2,size_factor: Vector2) -> Control:
  var panel := Panel.new()
