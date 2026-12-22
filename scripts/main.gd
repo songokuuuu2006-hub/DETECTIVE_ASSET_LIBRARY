@@ -973,7 +973,13 @@ func _show_case_file() -> void:
  if not evidence_collected and not witness_questioned:
   dialogue_label.text=tr_text("empty_case")
   return
- var lines := [tr_text("case_status_complete") if second_clue_found else tr_text("case_status_progress")]
+ var missing_person: Dictionary = case_database.get("missing_person",{})
+ var case_title := str(case_database.get("title","اختفاء ياسين المريني"))
+ var case_id := str(case_database.get("case_id","UMX-001"))
+ var lines := [case_title+" • "+case_id]
+ if not missing_person.is_empty():
+  lines.append("المفقود: "+str(missing_person.get("name","ياسين المريني"))+" — "+str(missing_person.get("occupation","رجل أعمال")))
+ lines.append(tr_text("case_status_complete") if second_clue_found else tr_text("case_status_progress"))
  if evidence_collected:
   lines.append(tr_text("case_evidence"))
  if witness_questioned:
