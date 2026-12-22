@@ -80,23 +80,29 @@ func _build_world() -> void:
  sun.light_energy = 1.1
  add_child(sun)
  _make_box("Road",Vector3(0,-0.15,0),Vector3(34,0.3,70),Color(0.16,0.17,0.18))
- _make_box("SidewalkLeft",Vector3(-5.8,0.02,0),Vector3(4,0.35,70),Color(0.48,0.45,0.39))
- _make_box("SidewalkRight",Vector3(5.8,0.02,0),Vector3(4,0.35,70),Color(0.48,0.45,0.39))
+ _make_box("SidewalkLeft",Vector3(-5.8,0.02,0),Vector3(4,0.35,70),Color(0.62,0.56,0.45))
+ _make_box("SidewalkRight",Vector3(5.8,0.02,0),Vector3(4,0.35,70),Color(0.62,0.56,0.45))
  for i in range(7):
   _make_box("LaneMark",Vector3(0,0.02,-27.0+float(i)*9.0),Vector3(0.18,0.04,3.2),Color(0.88,0.82,0.61))
  for i in range(5):
   var z := -25.0+float(i)*12.0
-  _make_building(Vector3(-10.5,0,z),Color(0.66,0.48,0.32) if i%2==0 else Color(0.72,0.66,0.54))
-  _make_building(Vector3(10.5,0,z+5.0),Color(0.58,0.57,0.51) if i%2==0 else Color(0.75,0.68,0.55))
+  _make_moroccan_building(Vector3(-10.5,0,z),Color(0.72,0.53,0.36) if i%2==0 else Color(0.78,0.70,0.56),i)
+  _make_moroccan_building(Vector3(10.5,0,z+5.0),Color(0.63,0.59,0.50) if i%2==0 else Color(0.82,0.73,0.59),i+5)
  _make_box("ShopDoor",Vector3(-7.5,1.15,-2.0),Vector3(0.15,2.3,1.25),Color(0.20,0.12,0.08))
+ _make_box("ShopSign",Vector3(-7.45,3.0,-2.0),Vector3(0.18,0.42,2.8),Color(0.08,0.25,0.28))
  _make_box("EvidenceCrate",Vector3(-3.0,0.5,-5.0),Vector3(0.8,1.0,0.8),Color(0.55,0.34,0.16))
+ _make_street_lamp(Vector3(-7.2,0,-11))
+ _make_street_lamp(Vector3(7.2,0,-23))
+ _make_palm(Vector3(7.0,0,-5))
+ _make_palm(Vector3(-7.0,0,-30))
  player = CharacterBody3D.new()
  player.name = "Player"
  player.set_script(PlayerScript)
  player.position = Vector3(0,1.1,12)
  add_child(player)
  for i in range(4):
-  add_child(_make_person(Vector3(-3.0+float(i)*2.0,0,-8.0-float(i)*5.0),i))
+  var civilian := _make_person(Vector3(-3.0+float(i)*2.0,0,-8.0-float(i)*5.0),i)
+  add_child(civilian)
  var camera := Camera3D.new()
  camera.name = "Camera3D"
  camera.position = Vector3(0,4.0,7.0)
@@ -122,32 +128,101 @@ func _make_box(label: String,pos: Vector3,size: Vector3,color: Color) -> MeshIns
  add_child(body)
  return mesh_instance
 
-func _make_building(pos: Vector3,color: Color) -> void:
- _make_box("MoroccanBuilding",pos+Vector3(0,3.2,0),Vector3(8,6.4,9),color)
+func _make_moroccan_building(pos: Vector3,color: Color,index: int) -> void:
+ _make_box("MoroccanFacade",pos+Vector3(0,3.2,0),Vector3(8,6.4,9),color)
+ # Recessed dark windows, pale stone surrounds and a roof parapet.
  for level in range(2):
   for side in [-1.0,1.0]:
-   _make_box("Window",pos+Vector3(side*2.2,2.2+float(level)*2.4,-4.56),Vector3(1.1,1.25,0.12),Color(0.12,0.19,0.24))
+   var wx := side*2.15
+   var wy := 2.15+float(level)*2.35
+   _make_box("WindowGlass",pos+Vector3(wx,wy,-4.57),Vector3(1.18,1.42,0.10),Color(0.09,0.17,0.22))
+   _make_box("WindowLeftFrame",pos+Vector3(wx-0.66,wy,-4.65),Vector3(0.12,1.62,0.12),Color(0.88,0.78,0.62))
+   _make_box("WindowRightFrame",pos+Vector3(wx+0.66,wy,-4.65),Vector3(0.12,1.62,0.12),Color(0.88,0.78,0.62))
+   _make_box("WindowTopFrame",pos+Vector3(wx,wy+0.80,-4.65),Vector3(1.42,0.12,0.12),Color(0.88,0.78,0.62))
+   _make_box("WindowSill",pos+Vector3(wx,wy-0.80,-4.72),Vector3(1.52,0.16,0.28),Color(0.88,0.78,0.62))
+ _make_box("RoofParapet",pos+Vector3(0,6.55,0),Vector3(8.2,0.3,9.2),Color(0.84,0.75,0.61))
+ _make_box("FacadeTileBand",pos+Vector3(0,0.65,-4.62),Vector3(7.9,0.22,0.18),Color(0.20,0.42,0.40))
+ # Small projecting balcony with metal-look rails on alternating buildings.
+ if index%2==0:
+  _make_box("BalconySlab",pos+Vector3(0,3.65,-5.0),Vector3(3.4,0.18,1.0),Color(0.78,0.70,0.58))
+  _make_box("BalconyRail",pos+Vector3(0,4.12,-5.42),Vector3(3.4,0.72,0.10),Color(0.12,0.16,0.16))
+  for post in range(7):
+   _make_box("BalconyBaluster",pos+Vector3(-1.55+float(post)*0.52,4.12,-5.42),Vector3(0.055,0.72,0.12),Color(0.18,0.22,0.20))
+ # A fabric shop awning gives the street a lived-in Moroccan souk feel.
+ if index==0 or index==5:
+  _make_box("ShopAwning",pos+Vector3(0,2.25,-5.35),Vector3(4.0,0.16,1.35),Color(0.64,0.17,0.13))
+  for stripe in range(5):
+   _make_box("AwningStripe",pos+Vector3(-1.6+float(stripe)*0.8,2.16,-5.35),Vector3(0.06,0.08,1.32),Color(0.92,0.83,0.67))
+
+func _make_street_lamp(pos: Vector3) -> void:
+ _make_box("LampPost",pos+Vector3(0,2.0,0),Vector3(0.12,4.0,0.12),Color(0.12,0.15,0.16))
+ _make_box("LampArm",pos+Vector3(0.45,3.75,0),Vector3(0.95,0.10,0.10),Color(0.12,0.15,0.16))
+ _make_box("LampHead",pos+Vector3(0.88,3.62,0),Vector3(0.42,0.18,0.38),Color(0.91,0.78,0.48))
+
+func _make_palm(pos: Vector3) -> void:
+ var trunk := MeshInstance3D.new()
+ var cylinder := CylinderMesh.new()
+ cylinder.top_radius=0.16
+ cylinder.bottom_radius=0.24
+ cylinder.height=3.8
+ trunk.mesh=cylinder
+ trunk.position=pos+Vector3(0,1.9,0)
+ trunk.material_override=_material(Color(0.39,0.25,0.14))
+ add_child(trunk)
+ for i in range(7):
+  var leaf := MeshInstance3D.new()
+  var leaf_mesh := SphereMesh.new()
+  leaf_mesh.radius=0.72
+  leaf_mesh.height=0.18
+  leaf.mesh=leaf_mesh
+  leaf.position=pos+Vector3(cos(float(i)*TAU/7.0)*0.72,3.75,sin(float(i)*TAU/7.0)*0.72)
+  leaf.scale=Vector3(1.0,0.45,0.28)
+  leaf.rotation.y=float(i)*TAU/7.0
+  leaf.material_override=_material(Color(0.16,0.34,0.18))
+  add_child(leaf)
 
 func _make_person(pos: Vector3,index: int) -> Node3D:
  var person := Node3D.new()
  person.name = "Civilian_%02d"%index
  person.position = pos
- var body := MeshInstance3D.new()
- var capsule := CapsuleMesh.new()
- capsule.radius = 0.32
- capsule.height = 1.45
- body.mesh = capsule
- body.position.y = 1.0
- body.material_override = _material([Color(0.18,0.22,0.28),Color(0.34,0.20,0.14),Color(0.22,0.30,0.22),Color(0.38,0.32,0.25)][index])
- person.add_child(body)
- var head := MeshInstance3D.new()
- var sphere := SphereMesh.new()
- sphere.radius = 0.23
- head.mesh = sphere
- head.position.y = 1.92
- head.material_override = _material(Color(0.55,0.36,0.25))
- person.add_child(head)
+ var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index])
+ var clothes := _material([Color(0.16,0.22,0.30),Color(0.42,0.19,0.13),Color(0.20,0.30,0.22),Color(0.40,0.34,0.25)][index])
+ _add_ellipsoid(person,"Torso",Vector3(0,1.12,0),Vector3(0.48,0.68,0.27),clothes)
+ _add_ellipsoid(person,"Head",Vector3(0,2.02,0),Vector3(0.23,0.30,0.22),skin)
+ _add_ellipsoid(person,"Hair",Vector3(0,2.25,-0.025),Vector3(0.24,0.13,0.23),_material(Color(0.10,0.075,0.055)))
+ for side in [-1.0,1.0]:
+  _add_limb(person,"Arm",Vector3(side*0.34,1.30,0),Vector3(side*0.48,0.78,0.02),0.105,skin if index==1 else clothes)
+  _add_limb(person,"Leg",Vector3(side*0.16,0.68,0),Vector3(side*0.17,0.16,0.02),0.13,clothes)
+  _add_ellipsoid(person,"Shoe",Vector3(side*0.17,0.08,-0.07),Vector3(0.14,0.08,0.24),_material(Color(0.08,0.07,0.06)))
+ _add_ellipsoid(person,"Nose",Vector3(0,2.00,0.205),Vector3(0.055,0.09,0.07),skin)
+ for side in [-1.0,1.0]:
+  _add_ellipsoid(person,"Eye",Vector3(side*0.085,2.07,0.194),Vector3(0.027,0.025,0.018),_material(Color(0.045,0.035,0.03)))
  return person
+
+func _add_limb(parent: Node3D,label: String,a: Vector3,b: Vector3,radius: float,mat: Material) -> void:
+ var limb := MeshInstance3D.new()
+ var mesh := CylinderMesh.new()
+ mesh.top_radius=radius*0.82
+ mesh.bottom_radius=radius
+ mesh.height=a.distance_to(b)
+ limb.mesh=mesh
+ limb.position=(a+b)*0.5
+ limb.look_at(limb.position+(b-a),Vector3.UP)
+ limb.rotate_object_local(Vector3.RIGHT,PI/2.0)
+ limb.material_override=mat
+ parent.add_child(limb)
+
+func _add_ellipsoid(parent: Node3D,label: String,pos: Vector3,dimensions: Vector3,mat: Material) -> void:
+ var part := MeshInstance3D.new()
+ var mesh := SphereMesh.new()
+ mesh.radius=0.5
+ mesh.height=1.0
+ part.mesh=mesh
+ part.position=pos
+ part.scale=dimensions*2.0
+ part.material_override=mat
+ part.name=label
+ parent.add_child(part)
 
 func _material(color: Color) -> StandardMaterial3D:
  var mat := StandardMaterial3D.new()
