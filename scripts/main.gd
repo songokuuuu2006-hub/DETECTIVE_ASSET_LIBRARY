@@ -1,6 +1,8 @@
 extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
+const AudioManagerScript = preload("res://scripts/audio_manager.gd")
+const MiniMapScript = preload("res://scripts/mini_map.gd")
 const SAVE_PATH := "user://detective_settings.cfg"
 
 var player: CharacterBody3D
@@ -18,6 +20,14 @@ var current_fps := 30
 var audio_enabled := true
 var character_type := "detective"
 var game_started := false
+var audio_manager: Node
+var mini_map: Control
+var waypoint := Vector3(-3,0,-5)
+var witness_car_info := false
+var witness_time_info := false
+var choice_root: Control
+var step_timer := 0.0
+var last_step_position := Vector3.ZERO
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -27,8 +37,23 @@ const TEXTS := {
  "es":{"start":"Iniciar investigación","settings":"Ajustes","language":"Idioma","quality":"Calidad gráfica","fps":"Fotogramas","low":"Baja","medium":"Media","high":"Alta","back":"Volver","intro":"Yassine El Merini ha desaparecido. Explora la calle y encuentra la caja sospechosa.","interact":"Interactuar","evidence":"¡Primera pista recogida!","witness":"Testigo: un coche salió cerca de la tienda. Tenía una marca azul en la puerta.","too_far":"Acércate a la caja o al testigo.","found":"Pista: un papel con un símbolo azul y un número incompleto.","gender":"Personaje","male":"Detective","female":"Detective","sound":"Sonido","on":"Activado","off":"Desactivado","controls":"Movimiento a la izquierda • interacción a la derecha","run":"Correr","case":"Expediente","objective_find":"Objetivo: encuentra la pista cerca de la tienda.","objective_witness":"Objetivo: interroga al testigo junto al callejón.","objective_done":"Investigación inicial completada: pista y testimonio guardados."}
 }
 
+func _process(delta: float) -> void:
+ if game_started and is_instance_valid(player):
+  if is_instance_valid(mini_map):
+   mini_map.player_position=Vector2(player.global_position.x,player.global_position.z)
+   mini_map.target_position=Vector2(waypoint.x,waypoint.z)
+   mini_map.queue_redraw()
+  if player.global_position.distance_to(last_step_position)>0.9:
+   step_timer += delta
+   if step_timer>0.34:
+    audio_manager.play_footstep()
+    step_timer=0.0
+    last_step_position=player.global_position
+
 func _ready() -> void:
  _load_settings()
+ audio_manager = AudioManagerScript.new()
+ add_child(audio_manager)
  _ensure_actions()
  _build_world()
  _build_ui()
@@ -338,38 +363,83 @@ func _start_game() -> void:
  _add_hold_button(hud_root,"▶",Vector2(56,-112),Vector2(62,58),"move_right")
  _add_hold_button(hud_root,tr_text("run"),Vector2(-190,-70),Vector2(100,52),"run_action",true)
  _add_button(hud_root,tr_text("interact"),Vector2(-190,-132),Vector2(150,52),_interact,true)
+ mini_map=Control.new()
+ mini_map.set_script(MiniMapScript)
+ mini_map.position=Vector2(1010,105)
+ mini_map.size=Vector2(220,170)
+ hud_root.add_child(mini_map)
+ var map_title=_label(hud_root,"الخريطة • النقطة الحمراء هي وجهتك",14,Color(0.95,0.82,0.48))
+ map_title.position=Vector2(970,72); map_title.size=Vector2(285,28)
+ last_step_position=player.global_position
 
 func _interact() -> void:
  if not is_instance_valid(player): return
  if player.global_position.distance_to(Vector3(-3,0,-5))<3.0:
   if not evidence_collected:
    evidence_collected=true
+   waypoint=Vector3(-1,0,-13)
    _save_settings()
-   dialogue_label.text=tr_text("evidence")+"\n"+tr_text("found")
+   dialogue_label.text=tr_text("evidence")+"\\n"+tr_text("found")
    _refresh_objective()
   else:
    dialogue_label.text=tr_text("found")
  elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
-  if not witness_questioned:
-   witness_questioned=true
-   _save_settings()
-   dialogue_label.text=tr_text("witness")
-  elif evidence_collected and not second_clue_found:
-   second_clue_found=true
-   _save_settings()
-   dialogue_label.text="الشاهد: تذكرت شيئاً آخر؛ الرقم على القصاصة يبدأ بـ 27. ربما يقودنا إلى عنوان مخزن."
-  else:
-   dialogue_label.text=tr_text("witness")
-  _refresh_objective()
+  _show_witness_choices()
  else:
   dialogue_label.text=tr_text("too_far")
 
+func _show_witness_choices() -> void:
+ if is_instance_valid(choice_root): choice_root.queue_free()
+ choice_root=Control.new()
+ choice_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ hud_root.add_child(choice_root)
+ var panel=_panel(choice_root,Vector2(0.5,0.82),Vector2(0.58,0.25))
+ var prompt=_label(panel,"الشاهد متردد. اختر سؤالاً محدداً:",17,Color.WHITE)
+ prompt.position=Vector2(12,8); prompt.size=Vector2(650,34)
+ _add_button(panel,"1 • اسأله عن السيارة",Vector2(22,55),Vector2(205,48),_ask_about_car)
+ _add_button(panel,"2 • اسأله عن وقت المغادرة",Vector2(242,55),Vector2(205,48),_ask_about_time)
+ _add_button(panel,"3 • اعرض عليه الدليل",Vector2(462,55),Vector2(190,48),_show_evidence_to_witness)
+
+func _close_choices() -> void:
+ if is_instance_valid(choice_root): choice_root.queue_free()
+ choice_root=null
+
+func _ask_about_car() -> void:
+ witness_questioned=true
+ witness_car_info=true
+ dialogue_label.text="الشاهد: كانت سيارة توصيل بيضاء، وعلى بابها مستطيل أزرق مكان ملصق نُزع حديثاً. لم أرَ رقم اللوحة كاملاً."
+ _close_choices()
+ _save_settings()
+ _refresh_objective()
+
+func _ask_about_time() -> void:
+ witness_questioned=true
+ witness_time_info=true
+ dialogue_label.text="الشاهد: غادرت السيارة بعد إغلاق المتجر بقليل. كان السائق يحمل ظرفاً بنياً."
+ _close_choices()
+ _save_settings()
+ _refresh_objective()
+
+func _show_evidence_to_witness() -> void:
+ _close_choices()
+ if not evidence_collected:
+  dialogue_label.text="لا تملك دليلاً تعرضه بعد. اتبع العلامة الحمراء على الخريطة."
+ elif witness_car_info or witness_time_info:
+  second_clue_found=true
+  waypoint=Vector3(-7.5,0,-2.0)
+  dialogue_label.text="الشاهد: رأيت الرمز على ظرف عند باب المتجر. الرقم 27-04 على الإيصال. الوجهة التالية: افحص باب المتجر عند العلامة الحمراء."
+  _save_settings()
+  _refresh_objective()
+ else:
+  dialogue_label.text="الشاهد: اسألني أولاً عن السيارة أو وقت مغادرتها."
+
+
 func _objective_text() -> String:
  if second_clue_found:
-  return tr_text("objective_done")
+  return "الهدف: افحص باب المتجر عند النقطة الحمراء على الخريطة."
  if evidence_collected:
-  return tr_text("objective_witness")
- return tr_text("objective_find")
+  return "الهدف: استجوب الشاهد عند الزقاق (النقطة الحمراء)."
+ return "الهدف: توجه إلى الصندوق قرب المتجر (النقطة الحمراء)."
 
 func _refresh_objective() -> void:
  if is_instance_valid(objective_label):
