@@ -57,6 +57,9 @@ jobs:
       - name: Import project and verify scripts
         run: godot --headless --editor --path . --import --quit
 
+      - name: Install Android build template into project
+        run: godot --headless --editor --path . --install-android-build-template
+
       - name: Export debug APK
         run: godot --headless --path . --export-debug "Android" build/DETECTIVE-Black-File-debug.apk
 
