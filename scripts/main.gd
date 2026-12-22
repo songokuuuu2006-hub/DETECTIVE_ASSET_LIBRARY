@@ -513,11 +513,19 @@ func _make_person(pos: Vector3,index: int) -> Node3D:
     var animators := model.find_children("*","AnimationPlayer",true,false)
     if not animators.is_empty():
      var animator := animators[0] as AnimationPlayer
-     for clip in animator.get_animation_list():
-      var clip_lower := clip.to_lower()
-      if clip_lower.contains("idle") or clip_lower.contains("walk"):
-       animator.play(clip)
+     var animation_names := animator.get_animation_list()
+     var selected_clip := ""
+     for clip in animation_names:
+      if clip.to_lower().contains("walk"):
+       selected_clip = clip
        break
+     if selected_clip == "":
+      for clip in animation_names:
+       if clip.to_lower().contains("idle"):
+        selected_clip = clip
+        break
+     if selected_clip != "":
+      animator.play(selected_clip)
     model_loaded = true
  if not model_loaded:
   var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index%4])
@@ -693,6 +701,15 @@ func _show_main_menu() -> void:
  _add_button(panel,tr_text("start"),Vector2(130,125),Vector2(260,50),_start_game)
  _add_button(panel,tr_text("settings"),Vector2(130,190),Vector2(260,50),_show_settings)
  _add_button(panel,tr_text("gender")+": "+_character_display_name(),Vector2(130,255),Vector2(260,50),_cycle_character)
+ var detective_profiles: Dictionary = character_catalog.get("detectives",{})
+ var selected_profile: Dictionary = detective_profiles.get(character_type,{})
+ var selected_role: Dictionary = selected_profile.get("role",{})
+ var selected_bio: Dictionary = selected_profile.get("bio",{})
+ var profile_text := str(selected_role.get(current_language,selected_role.get("ar","محقق")))+"\\n"+str(selected_bio.get(current_language,selected_bio.get("ar","")))
+ var profile_label := _label(panel,profile_text,15,Color(0.88,0.83,0.72))
+ profile_label.position=Vector2(55,325)
+ profile_label.size=Vector2(650,75)
+ profile_label.autowrap_mode=TextServer.AUTOWRAP_WORD
 
 func _show_settings() -> void:
  for child in menu_root.get_children(): child.queue_free()
