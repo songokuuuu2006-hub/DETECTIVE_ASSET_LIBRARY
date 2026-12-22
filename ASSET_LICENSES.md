@@ -7,8 +7,9 @@
 | Character models and production rigs | Not selected | Pending review | Not included |
 | Character animations / motion capture | Not selected | Pending review | Basic code-driven limb swing only |
 | Detailed Moroccan building / prop asset packs | Not selected | Pending review | Not included |
-| Ambient street / footsteps / doors | Not selected | Pending review | Not included |
-| Music and voiced dialogue | Not selected | Pending review | Not included |
+| Procedural cars, taxis, truck and motorcycle meshes | Original project code | Original | Included; prototype geometry, not licensed vehicle models |
+| Procedural distant crowd-like vocal ambience, traffic hum, footsteps and door effect | Original project code | Original | Included; synthesized, not recorded human voices or field recordings |
+| Music and recorded voiced dialogue | Not selected | Pending review | Not included |
 
 ## License gate
 
