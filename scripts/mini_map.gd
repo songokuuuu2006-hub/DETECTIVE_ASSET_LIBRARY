@@ -14,6 +14,7 @@ func _draw() -> void:
   var b := center + (route_points[i+1]-player_position)*scale_factor
   draw_line(a,b,Color(0.95,0.77,0.35),3.0,true)
  var target := center + (target_position-player_position)*scale_factor
+ draw_line(center,target,Color(0.95,0.77,0.35,0.8),2.0,true)
  draw_circle(target,8.0,Color(0.95,0.28,0.18))
  draw_circle(center,6.0,Color(0.25,0.82,0.52))
  draw_arc(center,9.0,0.0,TAU,24,Color.WHITE,1.5)
