@@ -10,6 +10,7 @@ var right_leg: MeshInstance3D
 var left_arm: MeshInstance3D
 var right_arm: MeshInstance3D
 var gait_time := 0.0
+var driving_vehicle: CharacterBody3D
 
 func _ready() -> void:
  var collision := CollisionShape3D.new()
@@ -82,7 +83,24 @@ func _make_limb(a: Vector3,b: Vector3,radius: float,material: Material) -> MeshI
  body_visual.add_child(limb)
  return limb
 
+func enter_vehicle(vehicle: CharacterBody3D) -> void:
+ driving_vehicle=vehicle
+ driving_vehicle.is_player_driven=true
+ body_visual.visible=false
+ velocity=Vector3.ZERO
+
+func exit_vehicle() -> void:
+ if is_instance_valid(driving_vehicle):
+  driving_vehicle.is_player_driven=false
+  driving_vehicle.speed=0.0
+  global_position=driving_vehicle.global_position+Vector3(1.8,0.2,0)
+ driving_vehicle=null
+ body_visual.visible=true
+
 func _physics_process(delta: float) -> void:
+ if is_instance_valid(driving_vehicle):
+  global_position=driving_vehicle.global_position+Vector3(0,0.2,0)
+  return
  var input_vector := Input.get_vector("move_left","move_right","move_forward","move_back")
  var direction := Vector3(input_vector.x,0,input_vector.y).normalized()
  var moving := direction.length()>0.05
