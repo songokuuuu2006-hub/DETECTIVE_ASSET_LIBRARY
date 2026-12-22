@@ -1,0 +1,23 @@
+name: Godot validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.3-stable
+          cache: true
+      - name: Import and parse project
+        run: godot --headless --editor --path . --quit
+      - name: Start main scene headlessly
+        run: godot --headless --path . --quit-after 8
