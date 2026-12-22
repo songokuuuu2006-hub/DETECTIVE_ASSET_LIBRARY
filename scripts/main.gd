@@ -10,6 +10,8 @@ var hud_root: Control
 var dialogue_label: Label
 var evidence_collected := false
 var witness_questioned := false
+var second_clue_found := false
+var objective_label: Label
 var current_language := "ar"
 var current_quality := "medium"
 var current_fps := 30
@@ -45,8 +47,12 @@ func _load_settings() -> void:
   current_fps = int(cfg.get_value("settings","fps",30))
   audio_enabled = bool(cfg.get_value("settings","audio",true))
   character_type = str(cfg.get_value("settings","character","detective"))
+  evidence_collected = bool(cfg.get_value("case","evidence_collected",false))
+  witness_questioned = bool(cfg.get_value("case","witness_questioned",false))
+  second_clue_found = bool(cfg.get_value("case","second_clue_found",false))
  Engine.max_fps = current_fps
  AudioServer.set_bus_mute(0, not audio_enabled)
+ _apply_quality()
 
 func _save_settings() -> void:
  var cfg := ConfigFile.new()
@@ -55,6 +61,9 @@ func _save_settings() -> void:
  cfg.set_value("settings","fps",current_fps)
  cfg.set_value("settings","audio",audio_enabled)
  cfg.set_value("settings","character",character_type)
+ cfg.set_value("case","evidence_collected",evidence_collected)
+ cfg.set_value("case","witness_questioned",witness_questioned)
+ cfg.set_value("case","second_clue_found",second_clue_found)
  cfg.save(SAVE_PATH)
 
 func _build_world() -> void:
@@ -244,6 +253,9 @@ func _start_game() -> void:
  dialogue_label=intro
  var controls := _label(hud_root,tr_text("controls"),15,Color.WHITE)
  controls.position=Vector2(24,92); controls.size=Vector2(550,32)
+ objective_label = _label(hud_root,_objective_text(),18,Color(0.95,0.82,0.48))
+ objective_label.position=Vector2(820,22); objective_label.size=Vector2(420,64); objective_label.autowrap_mode=TextServer.AUTOWRAP_WORD
+ _add_button(hud_root,tr_text("case"),Vector2(24,-70),Vector2(150,48),_show_case_file,true)
  _add_hold_button(hud_root,"▲",Vector2(28,-174),Vector2(62,58),"move_forward")
  _add_hold_button(hud_root,"▼",Vector2(28,-54),Vector2(62,52),"move_back")
  _add_hold_button(hud_root,"◀",Vector2(0,-112),Vector2(62,58),"move_left")
@@ -262,8 +274,17 @@ func _interact() -> void:
   else:
    dialogue_label.text=tr_text("found")
  elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
-  witness_questioned=true
-  dialogue_label.text=tr_text("witness")
+  if not witness_questioned:
+   witness_questioned=true
+   _save_settings()
+   dialogue_label.text=tr_text("witness")
+  elif evidence_collected and not second_clue_found:
+   second_clue_found=true
+   _save_settings()
+   dialogue_label.text="الشاهد: تذكرت شيئاً آخر؛ الرقم على القصاصة يبدأ بـ 27. ربما يقودنا إلى عنوان مخزن."
+  else:
+   dialogue_label.text=tr_text("witness")
+  _refresh_objective()
  else:
   dialogue_label.text=tr_text("too_far")
 
