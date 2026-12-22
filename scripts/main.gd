@@ -142,10 +142,11 @@ func _build_world() -> void:
  environment.ambient_light_energy = 0.7
  env.environment = environment
  add_child(env)
- var sun := DirectionalLight3D.new()
- sun.rotation_degrees = Vector3(-48,-32,0)
- sun.light_energy = 1.1
- add_child(sun)
+ world_environment=environment
+ sun_light=DirectionalLight3D.new()
+ sun_light.rotation_degrees=Vector3(-48,-32,0)
+ sun_light.light_energy=1.1
+ add_child(sun_light)
  _make_box("Road",Vector3(0,-0.15,0),Vector3(34,0.3,70),Color(0.16,0.17,0.18))
  _make_box("SidewalkLeft",Vector3(-5.8,0.02,0),Vector3(4,0.35,70),Color(0.62,0.56,0.45))
  _make_box("SidewalkRight",Vector3(5.8,0.02,0),Vector3(4,0.35,70),Color(0.62,0.56,0.45))
@@ -162,11 +163,14 @@ func _build_world() -> void:
  _make_street_lamp(Vector3(7.2,0,-23))
  _make_palm(Vector3(7.0,0,-5))
  _make_palm(Vector3(-7.0,0,-30))
+ _add_road_safety_and_signage()
+ _choose_weather(true)
  _spawn_traffic()
  player = CharacterBody3D.new()
  player.name = "Player"
  player.set_script(PlayerScript)
  player.set_meta("character_type",character_type)
+ player.set_meta("character_name",_character_display_name())
  player.position = Vector3(0,1.1,12)
  add_child(player)
  for i in range(4):
@@ -512,7 +516,7 @@ func _show_main_menu() -> void:
  title.position=Vector2(10,35); title.size=Vector2(500,58); title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  _add_button(panel,tr_text("start"),Vector2(130,125),Vector2(260,50),_start_game)
  _add_button(panel,tr_text("settings"),Vector2(130,190),Vector2(260,50),_show_settings)
- _add_button(panel,tr_text("gender")+": "+tr_text("female" if character_type=="detective_female" else "male"),Vector2(130,255),Vector2(260,50),_cycle_character)
+ _add_button(panel,tr_text("gender")+": "+_character_display_name(),Vector2(130,255),Vector2(260,50),_cycle_character)
 
 func _show_settings() -> void:
  for child in menu_root.get_children(): child.queue_free()
@@ -550,10 +554,31 @@ func _toggle_audio() -> void:
 func _cycle_character() -> void:
  character_type="detective_female" if character_type=="detective" else "detective"
  _save_settings()
- if game_started:
-  _show_main_menu()
- else:
-  _show_main_menu()
+ if is_instance_valid(player) and not game_started:
+  _rebuild_player()
+ _show_main_menu()
+
+func _character_display_name() -> String:
+ if character_type=="detective_female":
+  return "إيمان" if current_language=="ar" else ("Iman" if current_language=="en" else ("Imane" if current_language=="fr" else ("Iman" if current_language=="it" else "Imán")))
+ return "عامر" if current_language=="ar" else ("Amer" if current_language=="en" else ("Amer" if current_language=="fr" else ("Amer" if current_language=="it" else "Ámer")))
+
+func _rebuild_player() -> void:
+ var spawn_position=player.global_position
+ player.queue_free()
+ player=CharacterBody3D.new()
+ player.name="Player"
+ player.set_script(PlayerScript)
+ player.set_meta("character_type",character_type)
+ player.set_meta("character_name",_character_display_name())
+ player.position=spawn_position
+ add_child(player)
+ var camera:=Camera3D.new()
+ camera.name="Camera3D"
+ camera.position=Vector3(0,4.0,7.0)
+ camera.rotation_degrees=Vector3(-16,0,0)
+ player.add_child(camera)
+ camera.current=true
 
 func _apply_quality() -> void:
  if current_quality=="low": get_viewport().scaling_3d_scale=0.65
@@ -718,7 +743,7 @@ func _panel(parent: Control,anchor: Vector2,size_factor: Vector2) -> Control:
  panel.anchor_top=anchor.y-size_factor.y/2.0; panel.anchor_bottom=anchor.y+size_factor.y/2.0
  panel.offset_left=0; panel.offset_right=0; panel.offset_top=0; panel.offset_bottom=0
  var style := StyleBoxFlat.new()
- style.bg_color=Color(0.035,0.045,0.06,0.96); style.border_color=Color(0.72,0.55,0.28)
+ style.bg_color=Color(0.035,0.045,0.06,0.84); style.border_color=Color(0.72,0.55,0.28,0.88)
  style.set_border_width_all(2); style.set_corner_radius_all(14)
  panel.add_theme_stylebox_override("panel",style)
  parent.add_child(panel)
@@ -740,6 +765,7 @@ func _add_button(parent: Control,value: String,pos: Vector2,size: Vector2,action
  else:
   button.position=pos
  button.add_theme_font_size_override("font_size",17)
+ _style_game_button(button,false)
  button.pressed.connect(action)
  parent.add_child(button)
 
@@ -754,9 +780,28 @@ func _add_hold_button(parent: Control,value: String,pos: Vector2,size: Vector2,a
  else:
   button.position=pos
  button.add_theme_font_size_override("font_size",16)
+ _style_game_button(button,true)
  button.button_down.connect(func(): Input.action_press(action))
  button.button_up.connect(func(): Input.action_release(action))
  parent.add_child(button)
+
+func _style_game_button(button: Button, translucent: bool) -> void:
+ var normal:=StyleBoxFlat.new()
+ normal.bg_color=Color(0.035,0.07,0.10,0.48 if translucent else 0.94)
+ normal.border_color=Color(0.78,0.64,0.38,0.85)
+ normal.set_border_width_all(2)
+ normal.set_corner_radius_all(12)
+ var hover:=normal.duplicate() as StyleBoxFlat
+ hover.bg_color=Color(0.10,0.17,0.20,0.66 if translucent else 1.0)
+ var pressed:=normal.duplicate() as StyleBoxFlat
+ pressed.bg_color=Color(0.45,0.32,0.14,0.72 if translucent else 1.0)
+ button.add_theme_stylebox_override("normal",normal)
+ button.add_theme_stylebox_override("hover",hover)
+ button.add_theme_stylebox_override("pressed",pressed)
+ button.add_theme_stylebox_override("focus",normal)
+ button.add_theme_color_override("font_color",Color(0.98,0.96,0.90))
+ button.add_theme_color_override("font_hover_color",Color(1.0,0.86,0.55))
+ button.add_theme_color_override("font_pressed_color",Color.WHITE)
 
 func tr_text(key: String) -> String:
  return str(TEXTS.get(current_language,TEXTS["ar"]).get(key,EXTRA_TEXTS.get(current_language,EXTRA_TEXTS["ar"]).get(key,TEXTS["ar"].get(key,key))))
