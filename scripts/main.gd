@@ -28,6 +28,7 @@ var witness_car_info := false
 var witness_time_info := false
 var choice_root: Control
 var step_timer := 0.0
+var step_distance_accum := 0.0
 var last_step_position := Vector3.ZERO
 var chapter_one_complete := false
 var traffic_vehicles: Array = []
@@ -76,11 +77,16 @@ func _process(delta: float) -> void:
    mini_map.player_position=Vector2(player.global_position.x,player.global_position.z)
    mini_map.target_position=Vector2(waypoint.x,waypoint.z)
    mini_map.queue_redraw()
-  if player.global_position.distance_to(last_step_position)>0.9 and not driving:
+  var frame_distance := player.global_position.distance_to(last_step_position)
+  if not driving and frame_distance > 0.005:
+   step_distance_accum += frame_distance
    step_timer += delta
-   if step_timer>0.34:
+   if step_distance_accum >= 1.15 and step_timer >= 0.28:
     audio_manager.play_footstep()
-    step_timer=0.0
+    step_distance_accum = 0.0
+    step_timer = 0.0
+  elif driving:
+   step_distance_accum = 0.0
   last_step_position=player.global_position
  if game_started:
   _tick_world_clock(delta)
