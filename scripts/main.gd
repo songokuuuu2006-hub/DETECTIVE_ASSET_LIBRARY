@@ -75,6 +75,8 @@ func _load_settings() -> void:
   evidence_collected = bool(cfg.get_value("case","evidence_collected",false))
   witness_questioned = bool(cfg.get_value("case","witness_questioned",false))
   second_clue_found = bool(cfg.get_value("case","second_clue_found",false))
+  witness_car_info = bool(cfg.get_value("case","witness_car_info",false))
+  witness_time_info = bool(cfg.get_value("case","witness_time_info",false))
  Engine.max_fps = current_fps
  AudioServer.set_bus_mute(0, not audio_enabled)
  _apply_quality()
@@ -89,6 +91,8 @@ func _save_settings() -> void:
  cfg.set_value("case","evidence_collected",evidence_collected)
  cfg.set_value("case","witness_questioned",witness_questioned)
  cfg.set_value("case","second_clue_found",second_clue_found)
+ cfg.set_value("case","witness_car_info",witness_car_info)
+ cfg.set_value("case","witness_time_info",witness_time_info)
  cfg.save(SAVE_PATH)
 
 func _build_world() -> void:
@@ -385,6 +389,9 @@ func _interact() -> void:
    dialogue_label.text=tr_text("found")
  elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
   _show_witness_choices()
+ elif player.global_position.distance_to(Vector3(-7.5,0,-2.0))<3.0 and second_clue_found:
+  dialogue_label.text="فحصت باب المتجر. وجدت أثراً حديثاً للظرف وختم شركة نقل محلية. سُجلت الوجهة التالية في ملف القضية؛ نهاية الفصل الأول من النسخة التجريبية."
+  _save_settings()
  else:
   dialogue_label.text=tr_text("too_far")
 
