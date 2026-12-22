@@ -266,14 +266,15 @@ func _add_road_safety_and_signage() -> void:
  rng.randomize()
  for i in range(10):
   var side:= -1.0 if i%2==0 else 1.0
-  var z:=-25.0+float(i)*5.0
+  var building_index:=int(i/2)
+  var building_z:=-25.0+float(building_index)*12.0+(5.0 if side>0 else 0.0)
   var sign:=Label3D.new()
   sign.text=shop_names[rng.randi_range(0,shop_names.size()-1)]
   sign.font_size=34
   sign.pixel_size=0.012
   sign.modulate=Color(1.0,0.92,0.72)
   sign.outline_size=8
-  sign.position=Vector3(side*10.5,2.55,z-4.72)
+  sign.position=Vector3(side*10.5,2.55,building_z-4.72)
   sign.rotation_degrees.y=0
   add_child(sign)
  # Street-name plates and speed-limit boards.
@@ -310,7 +311,8 @@ func _apply_day_night() -> void:
   daylight=1.0-float(hour-17)*0.42
  daylight=clampf(daylight,0.10,1.0)
  if is_instance_valid(sun_light):
-  sun_light.light_energy=daylight*(0.65 if current_weather=="fog" or current_weather=="rain" else 1.05)
+  var weather_light:=0.62 if current_weather=="fog" or current_weather=="rain" or current_weather=="cloudy" else (0.78 if current_weather=="winter" else 1.0)
+  sun_light.light_energy=daylight*weather_light*1.05
   sun_light.rotation_degrees=Vector3(-18.0- daylight*48.0,-32,0)
  if world_environment:
   world_environment.ambient_light_energy=0.18+daylight*0.58
