@@ -28,6 +28,7 @@ var witness_time_info := false
 var choice_root: Control
 var step_timer := 0.0
 var last_step_position := Vector3.ZERO
+var chapter_one_complete := false
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -77,6 +78,7 @@ func _load_settings() -> void:
   second_clue_found = bool(cfg.get_value("case","second_clue_found",false))
   witness_car_info = bool(cfg.get_value("case","witness_car_info",false))
   witness_time_info = bool(cfg.get_value("case","witness_time_info",false))
+  chapter_one_complete = bool(cfg.get_value("case","chapter_one_complete",false))
  Engine.max_fps = current_fps
  AudioServer.set_bus_mute(0, not audio_enabled)
  _apply_quality()
@@ -93,6 +95,7 @@ func _save_settings() -> void:
  cfg.set_value("case","second_clue_found",second_clue_found)
  cfg.set_value("case","witness_car_info",witness_car_info)
  cfg.set_value("case","witness_time_info",witness_time_info)
+ cfg.set_value("case","chapter_one_complete",chapter_one_complete)
  cfg.save(SAVE_PATH)
 
 func _build_world() -> void:
@@ -350,6 +353,9 @@ func _apply_quality() -> void:
  else: get_viewport().scaling_3d_scale=1.0
 
 func _start_game() -> void:
+ if chapter_one_complete: waypoint=Vector3(-7.5,0,-2.0)
+ elif evidence_collected: waypoint=Vector3(-1,0,-13)
+ else: waypoint=Vector3(-3,0,-5)
  menu_root.visible=false
  hud_root.visible=true
  game_started=true
@@ -391,8 +397,10 @@ func _interact() -> void:
   _show_witness_choices()
  elif player.global_position.distance_to(Vector3(-7.5,0,-2.0))<3.0 and second_clue_found:
   audio_manager.play_door()
-  dialogue_label.text="فحصت باب المتجر. وجدت أثراً حديثاً للظرف وختم شركة نقل محلية. سُجلت الوجهة التالية في ملف القضية؛ نهاية الفصل الأول من النسخة التجريبية."
+  chapter_one_complete=true
+  dialogue_label.text="فحصت باب المتجر. وجدت أثراً حديثاً للظرف وختم شركة نقل محلية. تم توثيق الأدلة وإغلاق المعاينة الأولى؛ ستقودنا شركة النقل إلى المرحلة التالية."
   _save_settings()
+  _refresh_objective()
  else:
   dialogue_label.text=tr_text("too_far")
 
@@ -443,6 +451,8 @@ func _show_evidence_to_witness() -> void:
 
 
 func _objective_text() -> String:
+ if chapter_one_complete:
+  return "اكتملت المعاينة الأولى. تم حفظ ملف القضية."
  if second_clue_found:
   return "الهدف: افحص باب المتجر عند النقطة الحمراء على الخريطة."
  if evidence_collected:
