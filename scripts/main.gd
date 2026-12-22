@@ -3,6 +3,7 @@ extends Node3D
 const PlayerScript = preload("res://scripts/player.gd")
 const AudioManagerScript = preload("res://scripts/audio_manager.gd")
 const MiniMapScript = preload("res://scripts/mini_map.gd")
+const TrafficVehicleScript = preload("res://scripts/traffic_vehicle.gd")
 const SAVE_PATH := "user://detective_settings.cfg"
 
 var player: CharacterBody3D
@@ -29,6 +30,9 @@ var choice_root: Control
 var step_timer := 0.0
 var last_step_position := Vector3.ZERO
 var chapter_one_complete := false
+var traffic_vehicles: Array[CharacterBody3D] = []
+var driving := false
+var vehicle_hint_label: Label
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -40,7 +44,7 @@ const TEXTS := {
 
 func _process(delta: float) -> void:
  if game_started and is_instance_valid(player):
-  if is_instance_valid(mini_map):
+  if driving and is_instance_valid(player.driving_vehicle):\n   player.global_position=player.driving_vehicle.global_position+Vector3(0,0.2,0)\n  if is_instance_valid(mini_map):
    mini_map.player_position=Vector2(player.global_position.x,player.global_position.z)
    mini_map.target_position=Vector2(waypoint.x,waypoint.z)
    mini_map.queue_redraw()
@@ -49,7 +53,7 @@ func _process(delta: float) -> void:
    if step_timer>0.34:
     audio_manager.play_footstep()
     step_timer=0.0
-    last_step_position=player.global_position
+    vehicle_hint_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))\n vehicle_hint_label.position=Vector2(420,630); vehicle_hint_label.size=Vector2(430,34)\n last_step_position=player.global_position
 
 func _ready() -> void:
  _load_settings()
@@ -61,7 +65,7 @@ func _ready() -> void:
  _show_splash()
 
 func _ensure_actions() -> void:
- for action in ["move_forward","move_back","move_left","move_right","run_action","interact_action"]:
+ for action in ["move_forward","move_back","move_left","move_right","run_action","interact_action","vehicle_accel","vehicle_brake","vehicle_left","vehicle_right"]:
   if not InputMap.has_action(action):
    InputMap.add_action(action)
 
@@ -127,7 +131,7 @@ func _build_world() -> void:
  _make_street_lamp(Vector3(7.2,0,-23))
  _make_palm(Vector3(7.0,0,-5))
  _make_palm(Vector3(-7.0,0,-30))
- player = CharacterBody3D.new()
+ _spawn_traffic()\n player = CharacterBody3D.new()
  player.name = "Player"
  player.set_script(PlayerScript)
  player.set_meta("character_type",character_type)
@@ -142,6 +146,16 @@ func _build_world() -> void:
  camera.rotation_degrees = Vector3(-16,0,0)
  player.add_child(camera)
  camera.current = true
+
+func _spawn_traffic() -> void:
+ var kinds=["car","taxi","truck","motorcycle","car","taxi","truck"]
+ var colors=[Color(0.72,0.10,0.08),Color(0.88,0.76,0.18),Color(0.12,0.32,0.68),Color(0.08,0.08,0.08),Color(0.72,0.72,0.68),Color(0.82,0.74,0.14),Color(0.76,0.78,0.80)]
+ for i in range(kinds.size()):
+  var vehicle:CharacterBody3D=TrafficVehicleScript.new()
+  vehicle.configure(kinds[i],colors[i],-1.0 if i%2==0 else 1.0,3.0+float(i%3)*1.2)
+  vehicle.position=Vector3(-2.7 if i%2==0 else 2.7,0,-30.0+float(i)*9.0)
+  add_child(vehicle)
+  traffic_vehicles.append(vehicle)
 
 func _make_box(label: String,pos: Vector3,size: Vector3,color: Color) -> MeshInstance3D:
  var body := StaticBody3D.new()
@@ -372,7 +386,7 @@ func _start_game() -> void:
  _add_hold_button(hud_root,"◀",Vector2(0,-112),Vector2(62,58),"move_left")
  _add_hold_button(hud_root,"▶",Vector2(56,-112),Vector2(62,58),"move_right")
  _add_hold_button(hud_root,tr_text("run"),Vector2(-190,-70),Vector2(100,52),"run_action",true)
- _add_button(hud_root,tr_text("interact"),Vector2(-190,-132),Vector2(150,52),_interact,true)
+ _add_button(hud_root,tr_text("interact"),Vector2(-190,-132),Vector2(150,52),_interact,true)\n _add_button(hud_root,tr_text("vehicle_enter"),Vector2(-190,-194),Vector2(150,48),_toggle_vehicle,true)\n _add_hold_button(hud_root,"▲",Vector2(-355,-174),Vector2(62,58),"vehicle_accel",true)\n _add_hold_button(hud_root,"▼",Vector2(-355,-110),Vector2(62,52),"vehicle_brake",true)\n _add_hold_button(hud_root,"◀",Vector2(-420,-140),Vector2(62,58),"vehicle_left",true)\n _add_hold_button(hud_root,"▶",Vector2(-290,-140),Vector2(62,58),"vehicle_right",true)
  mini_map=Control.new()
  mini_map.set_script(MiniMapScript)
  mini_map.position=Vector2(1010,105)
@@ -381,6 +395,27 @@ func _start_game() -> void:
  var map_title=_label(hud_root,"الخريطة • النقطة الحمراء هي وجهتك",14,Color(0.95,0.82,0.48))
  map_title.position=Vector2(970,72); map_title.size=Vector2(285,28)
  last_step_position=player.global_position
+
+func _toggle_vehicle() -> void:
+ if driving:
+  player.exit_vehicle()
+  driving=false
+  vehicle_hint_label.text=tr_text("vehicle_exited")
+  return
+ var nearest:CharacterBody3D
+ var best:=4.0
+ for vehicle in traffic_vehicles:
+  if not is_instance_valid(vehicle): continue
+  var distance=player.global_position.distance_to(vehicle.global_position)
+  if distance<best:
+   best=distance
+   nearest=vehicle
+ if nearest==null:
+  vehicle_hint_label.text=tr_text("vehicle_near")
+  return
+ player.enter_vehicle(nearest)
+ driving=true
+ vehicle_hint_label.text=tr_text("vehicle_driving")
 
 func _interact() -> void:
  if not is_instance_valid(player): return
