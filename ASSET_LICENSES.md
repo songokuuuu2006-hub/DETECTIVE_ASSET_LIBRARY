@@ -1,20 +1,8 @@
-# Asset and license register
+# Third-party asset credits
 
-| Asset / category | Source | License | Status |
-|---|---|---|---|
-| Procedural Moroccan street block, facades, balconies, awnings, lamps and palms | Original project code | Original | Included; generated from meshes at runtime |
-| Procedural detective and civilian placeholder meshes | Original project code | Original | Included; not scanned/photorealistic and not externally rigged |
-| Character models and production rigs | Not selected | Pending review | Not included |
-| Character animations / motion capture | Not selected | Pending review | Basic code-driven limb swing only |
-| Detailed Moroccan building / prop asset packs | Not selected | Pending review | Not included |
-| Procedural cars, taxis, truck and motorcycle meshes | Original project code | Original | Included; prototype geometry, not licensed vehicle models |
-| Procedural distant crowd-like vocal ambience, traffic hum, footsteps and door effect | Original project code | Original | Included; synthesized, not recorded human voices or field recordings |
-| Music and recorded voiced dialogue | Not selected | Pending review | Not included |
+The validation/build workflow downloads these models into the working tree before Godot imports the project. The binary assets are not committed to this repository.
 
-## License gate
+- Business Man and Business Woman, by vinish.dev. GLB models with a 17-bone humanoid rig and Idle, Walk, and Run animations. Licensed CC BY 4.0. Credit: "Business Man" and "Business Woman" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+- Realistic Modern Car, by Mint. Static textured GLB, 19,326 triangles. Licensed CC0 1.0. Source: https://mint.gg/free-3d-models/realistic-modern-car.
 
-Before adding any external file, record its exact page, author, license version, attribution requirement, and the asset filename. Prefer CC0 or another license compatible with distribution. Do not assume every file on an asset website has the same license. Do not use ripped game assets or unverified downloads.
-
-## Visual accuracy note
-
-The current street and people are original procedural 3D geometry used to improve the prototype. They are not real photographs, scanned Moroccan architecture, realistic human scans, or final production character assets. Final quality assets still require individually verified source files and licenses.
+The vehicle asset is static geometry; movement is driven by the game's vehicle controller. The current imported car mesh does not contain independently animated wheel nodes.
