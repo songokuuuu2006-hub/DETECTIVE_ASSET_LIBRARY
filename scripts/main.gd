@@ -502,26 +502,120 @@ func _build_ui() -> void:
  hud_root.visible = false
 
 func _show_splash() -> void:
- var panel := _panel(menu_root,Vector2(0.5,0.5),Vector2(0.72,0.62))
- var logo := _label(panel,"U",72,Color(0.82,0.66,0.34))
- logo.position=Vector2(0,18); logo.size=Vector2(520,100); logo.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var brand := _label(panel,"UMARUX  PRESENTS",22,Color.WHITE)
- brand.position=Vector2(0,116); brand.size=Vector2(520,42); brand.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var game := _label(panel,"DETECTIVE",38,Color.WHITE)
- game.position=Vector2(0,166); game.size=Vector2(520,54); game.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var subtitle := _label(panel,tr_text("splash_subtitle"),25,Color(0.82,0.66,0.34))
- subtitle.position=Vector2(0,220); subtitle.size=Vector2(520,44); subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var progress := ProgressBar.new()
- progress.position=Vector2(65,286); progress.size=Vector2(390,18); progress.max_value=100
- panel.add_child(progress)
- var percent := _label(panel,tr_text("loading"),15,Color.WHITE)
- percent.position=Vector2(0,310); percent.size=Vector2(520,28); percent.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ for child in menu_root.get_children():
+  child.queue_free()
+ menu_root.visible=true
+ var black:=ColorRect.new()
+ black.color=Color.BLACK
+ black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ menu_root.add_child(black)
+ var logo:=_label(menu_root,"U",112,Color(0.91,0.72,0.34))
+ logo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ logo.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ logo.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ logo.add_theme_color_override("font_shadow_color",Color(0.72,0.45,0.12,0.85))
+ logo.add_theme_constant_override("shadow_offset_y",4)
+ logo.scale=Vector2(0.72,0.72)
+ var intro_tween:=create_tween()
+ intro_tween.tween_property(logo,"scale",Vector2.ONE,0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+ await intro_tween.finished
+ await get_tree().create_timer(0.35).timeout
+ var brand:=_label(menu_root,"UMARUX",58,Color(0.91,0.72,0.34))
+ brand.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ brand.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ brand.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ brand.modulate.a=0.0
+ var brand_tween:=create_tween()
+ brand_tween.set_parallel(true)
+ brand_tween.tween_property(logo,"modulate:a",0.0,0.32)
+ brand_tween.tween_property(brand,"modulate:a",1.0,0.55)
+ await brand_tween.finished
+ await get_tree().create_timer(0.65).timeout
+ var fade:=create_tween()
+ fade.tween_property(brand,"modulate:a",0.0,0.45)
+ await fade.finished
+ logo.queue_free()
+ brand.queue_free()
+ _show_detective_loading()
+
+func _show_detective_loading() -> void:
+ var stage:=Control.new()
+ stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ stage.modulate.a=0.0
+ menu_root.add_child(stage)
+ var bg:=ColorRect.new()
+ bg.color=Color(0.018,0.027,0.045,1)
+ bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ stage.add_child(bg)
+ _splash_rect(stage,Vector2(0,430),Vector2(1280,290),Color(0.025,0.035,0.05))
+ _splash_rect(stage,Vector2(0,560),Vector2(1280,160),Color(0.012,0.018,0.028))
+ var building_colors=[Color(0.055,0.075,0.095),Color(0.075,0.09,0.11),Color(0.045,0.065,0.085)]
+ for i in range(13):
+  var x:=float(i)*104.0-8.0
+  var h:=float(100+(i*47)%145)
+  _splash_rect(stage,Vector2(x,555.0-h),Vector2(90,h),building_colors[i%3])
+  for w in range(2):
+   for row in range(3):
+    _splash_rect(stage,Vector2(x+16.0+float(w)*34.0,570.0-h+float(row)*34.0),Vector2(12,17),Color(0.48,0.37,0.20,0.62))
+ _splash_rect(stage,Vector2(0,614),Vector2(1280,5),Color(0.68,0.52,0.27,0.45))
+ var left_person:=Node2D.new()
+ left_person.position=Vector2(285,315)
+ stage.add_child(left_person)
+ _splash_polygon(left_person,[Vector2(35,0),Vector2(99,0),Vector2(104,65),Vector2(32,65)],Color(0.012,0.018,0.026))
+ _splash_polygon(left_person,[Vector2(10,78),Vector2(125,78),Vector2(153,265),Vector2(-18,265)],Color(0.018,0.027,0.038))
+ _splash_polygon(left_person,[Vector2(10,95),Vector2(-15,135),Vector2(-28,245),Vector2(-5,250),Vector2(25,150)],Color(0.018,0.027,0.038))
+ _splash_polygon(left_person,[Vector2(120,95),Vector2(145,130),Vector2(165,238),Vector2(143,245),Vector2(110,150)],Color(0.018,0.027,0.038))
+ var right_person:=Node2D.new()
+ right_person.position=Vector2(875,315)
+ stage.add_child(right_person)
+ _splash_polygon(right_person,[Vector2(34,0),Vector2(98,0),Vector2(103,65),Vector2(31,65)],Color(0.012,0.018,0.026))
+ _splash_polygon(right_person,[Vector2(0,78),Vector2(130,78),Vector2(150,265),Vector2(-20,265)],Color(0.018,0.027,0.038))
+ _splash_polygon(right_person,[Vector2(10,95),Vector2(-18,135),Vector2(-25,245),Vector2(-3,250),Vector2(25,150)],Color(0.018,0.027,0.038))
+ _splash_polygon(right_person,[Vector2(120,95),Vector2(145,130),Vector2(165,238),Vector2(143,245),Vector2(110,150)],Color(0.018,0.027,0.038))
+ _splash_rect(stage,Vector2(455,585),Vector2(210,44),Color(0.025,0.032,0.04))
+ _splash_rect(stage,Vector2(475,570),Vector2(150,24),Color(0.04,0.05,0.06))
+ _splash_rect(stage,Vector2(480,620),Vector2(28,12),Color(0.82,0.69,0.42))
+ _splash_rect(stage,Vector2(610,620),Vector2(28,12),Color(0.82,0.69,0.42))
+ var title:=_label(stage,"DETECTIVE",68,Color(0.96,0.91,0.80))
+ title.position=Vector2(0,82)
+ title.size=Vector2(1280,92)
+ title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ title.add_theme_color_override("font_shadow_color",Color(0,0,0,0.9))
+ title.add_theme_constant_override("shadow_offset_y",5)
+ var subtitle:=_label(stage,"THE BLACK FILE  •  UMARUX",20,Color(0.86,0.68,0.35))
+ subtitle.position=Vector2(0,174)
+ subtitle.size=Vector2(1280,34)
+ subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ _splash_rect(stage,Vector2(390,660),Vector2(500,8),Color(0.20,0.22,0.24,0.95))
+ var bar_fill:=_splash_rect(stage,Vector2(390,660),Vector2(0,8),Color(0.88,0.68,0.32))
+ var percent:=_label(stage,"LOADING  0%",18,Color(0.96,0.92,0.84))
+ percent.position=Vector2(390,675)
+ percent.size=Vector2(500,30)
+ percent.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ var reveal:=create_tween()
+ reveal.tween_property(stage,"modulate:a",1.0,0.6)
  for value in range(101):
-  progress.value=value
-  percent.text=tr_text("loading")+" %d%%"%value
-  await get_tree().create_timer(0.008).timeout
- panel.queue_free()
+  bar_fill.size.x=500.0*float(value)/100.0
+  percent.text="LOADING  %d%%"%value
+  await get_tree().create_timer(0.025).timeout
+ await get_tree().create_timer(0.25).timeout
+ stage.queue_free()
  _show_main_menu()
+
+func _splash_rect(parent: Node, pos: Vector2, rect_size: Vector2, color: Color) -> ColorRect:
+ var rect:=ColorRect.new()
+ rect.position=pos
+ rect.size=rect_size
+ rect.color=color
+ parent.add_child(rect)
+ return rect
+
+func _splash_polygon(parent: Node, points: PackedVector2Array, color: Color) -> Polygon2D:
+ var polygon:=Polygon2D.new()
+ polygon.polygon=points
+ polygon.color=color
+ parent.add_child(polygon)
+ return polygon
 
 func _show_main_menu() -> void:
  for child in menu_root.get_children(): child.queue_free()
