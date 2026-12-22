@@ -42,6 +42,7 @@ var clock_tick := 0.0
 var weather_tick := 0.0
 var current_weather := "sunny"
 var traffic_signal_lights: Array[MeshInstance3D] = []
+var traffic_open_direction := -1.0
 var weather_particles: GPUParticles3D
 
 const TEXTS := {
@@ -378,17 +379,23 @@ func _configure_precipitation() -> void:
 func _animate_traffic_signals() -> void:
  if traffic_signal_lights.is_empty(): return
  var phase:=int(Time.get_ticks_msec()/1000)%18
- var active_index:=0 if phase<8 else (1 if phase<10 else 2)
+ traffic_open_direction=-1.0 if phase<8 else (0.0 if phase<10 else 1.0)
  for i in range(traffic_signal_lights.size()):
   var lamp:=traffic_signal_lights[i]
   if not is_instance_valid(lamp): continue
-  var color:=Color(0.95,0.08,0.04) if active_index==0 else (Color(0.95,0.65,0.06) if active_index==1 else Color(0.05,0.9,0.18))
+  var side_index:=int(i/3)
+  var lamp_index:=i%3
+  var active_lamp:=2 if side_index==0 and phase<8 else (0 if side_index==0 and phase>=10 else (1 if side_index==0 else (0 if phase<8 else (1 if phase<10 else 2))))
+  var color:=Color(0.95,0.08,0.04) if lamp_index==0 else (Color(0.95,0.65,0.06) if lamp_index==1 else Color(0.05,0.9,0.18))
   var mat:=lamp.material_override as StandardMaterial3D
   if mat:
-   mat.albedo_color=color if i%3==active_index else Color(0.10,0.11,0.12)
+   mat.albedo_color=color if lamp_index==active_lamp else Color(0.10,0.11,0.12)
    mat.emission_enabled=true
    mat.emission=mat.albedo_color
-   mat.emission_energy_multiplier=0.6
+   mat.emission_energy_multiplier=0.7
+ for vehicle in traffic_vehicles:
+  if is_instance_valid(vehicle):
+   vehicle.signal_open_direction=traffic_open_direction
 
 func _refresh_clock_labels() -> void:
  if not is_instance_valid(clock_label): return
