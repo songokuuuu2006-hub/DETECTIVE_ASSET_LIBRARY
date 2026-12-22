@@ -223,7 +223,7 @@ func _make_moroccan_building(pos: Vector3,color: Color,index: int) -> void:
  # Recessed dark windows, pale stone surrounds and a roof parapet.
  for level in range(2):
   for side in [-1.0,1.0]:
-   var wx := side*2.15
+   var wx: float = side*2.15
    var wy := 2.15+float(level)*2.35
    _make_box("WindowGlass",pos+Vector3(wx,wy,-4.57),Vector3(1.18,1.42,0.10),Color(0.09,0.17,0.22))
    _make_box("WindowLeftFrame",pos+Vector3(wx-0.66,wy,-4.65),Vector3(0.12,1.62,0.12),Color(0.88,0.78,0.62))
@@ -252,7 +252,7 @@ func _add_road_safety_and_signage() -> void:
  # Stop line and simple traffic-light poles at both sides.
  _make_box("StopLine",Vector3(0,0.04,6.45),Vector3(11.0,0.05,0.18),Color(0.92,0.90,0.82))
  for side in [-1.0,1.0]:
-  var pole_x:=side*6.4
+  var pole_x: float = side*6.4
   _make_box("TrafficSignalPole",Vector3(pole_x,2.0,5.2),Vector3(0.16,4.0,0.16),Color(0.12,0.13,0.14))
   _make_box("TrafficSignalHousing",Vector3(pole_x,3.55,5.2),Vector3(0.48,1.25,0.38),Color(0.055,0.06,0.065))
   for lamp_i in range(3):
