@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "detectives": {
+    "detective": {
+      "name": {
+        "ar": "عامر",
+        "fr": "Amer",
+        "en": "Amer",
+        "it": "Amer",
+        "es": "Ámer"
+      },
+      "role": {
+        "ar": "محقق رئيسي",
+        "fr": "Inspecteur principal",
+        "en": "Lead detective",
+        "it": "Ispettore capo",
+        "es": "Inspector principal"
+      },
+      "bio": {
+        "ar": "محقق ميداني هادئ، يركز على التفاصيل وآثار المركبات.",
+        "fr": "Enquêteur de terrain attentif aux détails et aux traces de véhicules.",
+        "en": "A calm field investigator focused on details and vehicle traces.",
+        "it": "Investigatore attento ai dettagli e alle tracce dei veicoli.",
+        "es": "Investigador de campo atento a los detalles y las huellas de vehículos."
+      },
+      "model": "res://assets/characters/business-man.glb",
+      "fallback": "procedural_male"
+    },
+    "detective_female": {
+      "name": {
+        "ar": "إيمان",
+        "fr": "Imane",
+        "en": "Iman",
+        "it": "Iman",
+        "es": "Imán"
+      },
+      "role": {
+        "ar": "محققة رئيسية",
+        "fr": "Inspectrice principale",
+        "en": "Lead detective",
+        "it": "Ispettrice capo",
+        "es": "Inspectora principal"
+      },
+      "bio": {
+        "ar": "محققة ميدانية دقيقة، بارعة في ربط الشهادات بالأدلة.",
+        "fr": "Enquêtrice méthodique, experte pour relier témoignages et preuves.",
+        "en": "A methodical field investigator skilled at connecting testimony and evidence.",
+        "it": "Investigatrice metodica, abile nel collegare testimonianze e prove.",
+        "es": "Investigadora metódica, hábil para relacionar testimonios y pruebas."
+      },
+      "model": "res://assets/characters/business-woman.glb",
+      "fallback": "procedural_female"
+    }
+  },
+  "civilians": [
+    {
+      "id": "npc_01",
+      "name": "سعيد",
+      "role": "مول الحانوت",
+      "ar": "أنا سعيد، مول الحانوت. شفت الحركة قدام المحل ولكن ما شفتش الوجه مزيان."
+    },
+    {
+      "id": "npc_02",
+      "name": "نادية",
+      "role": "ساكنة الحي",
+      "ar": "كنت خارجة نقضي، وسمعت باب طوموبيل تسد بسرعة."
+    },
+    {
+      "id": "npc_03",
+      "name": "حمزة",
+      "role": "عامل توصيل",
+      "ar": "كنوصل الطلبات فالحي. الفان البيضا ماشي ديال الشركة اللي كنخدم معها."
+    },
+    {
+      "id": "npc_04",
+      "name": "فاطمة",
+      "role": "بائعة",
+      "ar": "شي واحد سول على الطريق للمستودع القديم."
+    },
+    {
+      "id": "npc_05",
+      "name": "يوسف",
+      "role": "حارس",
+      "ar": "شفت ضو الطوموبيل شاعل فالزنقة الجانبية."
+    },
+    {
+      "id": "npc_06",
+      "name": "مريم",
+      "role": "طالبة",
+      "ar": "سمعت جوج أشخاص كيهضرو على ظرف بني."
+    },
+    {
+      "id": "npc_07",
+      "name": "رشيد",
+      "role": "ميكانيكي",
+      "ar": "الأثر الأزرق ممكن يكون بقا من لاصق ديال شركة نقل."
+    },
+    {
+      "id": "npc_08",
+      "name": "سلمى",
+      "role": "موظفة",
+      "ar": "الإيصال اللي لقيتو فيه نفس الرمز اللي شفتو فالصباح."
+    },
+    {
+      "id": "npc_09",
+      "name": "إدريس",
+      "role": "سائق طاكسي",
+      "ar": "الطريق للمستودع كتدوز من المدارة الكبيرة."
+    },
+    {
+      "id": "npc_10",
+      "name": "ليلى",
+      "role": "شاهدة",
+      "ar": "نقدر نعاونكم، ولكن بغيت نشوف الدليل قبل ما نعطي تفاصيل."
+    }
+  ]
+}
