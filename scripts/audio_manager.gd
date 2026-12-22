@@ -22,7 +22,7 @@ func _ready() -> void:
  ambience.mix_rate = RATE
  ambience.buffer_length = 0.35
  ambience_player.stream = ambience
- ambience_player.volume_db = -24.0
+ ambience_player.volume_db = -14.0
  add_child(ambience_player)
  ambience_player.play()
  ambience_playback = ambience_player.get_stream_playback() as AudioStreamGeneratorPlayback
@@ -31,7 +31,7 @@ func _ready() -> void:
  effects.mix_rate = RATE
  effects.buffer_length = 0.18
  effect_player.stream = effects
- effect_player.volume_db = -12.0
+ effect_player.volume_db = -7.0
  add_child(effect_player)
  effect_player.play()
  effect_playback = effect_player.get_stream_playback() as AudioStreamGeneratorPlayback
@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
   phase += TAU * 72.0 / RATE
   var traffic := sin(phase) * 0.018 + sin(phase * 0.47) * 0.012
   var air := rng.randf_range(-0.012,0.012)
-  var sample := clampf(traffic + air, -0.08, 0.08)
+  var sample := clampf(traffic * 2.2 + air * 1.8, -0.10, 0.10)
   ambience_playback.push_frame(Vector2(sample,sample))
  if effect_playback == null or effect_frames <= 0: return
  var available := mini(effect_playback.get_frames_available(),effect_frames)
@@ -61,7 +61,9 @@ func _process(_delta: float) -> void:
   var envelope := clampf(float(effect_frames) / 900.0,0.0,1.0)
   var sample := rng.randf_range(-0.45,0.45) * envelope
   if effect_kind == "door":
-   sample += sin(TAU * (115.0 + 65.0 * (1.0-envelope)) * t) * 0.16 * envelope
+   sample += sin(TAU * (115.0 + 65.0 * (1.0-envelope)) * t) * 0.24 * envelope
+  else:
+   sample += sin(TAU * 92.0 * t) * 0.28 * envelope + sin(TAU * 185.0 * t) * 0.10 * envelope
   effect_playback.push_frame(Vector2(sample,sample))
   effect_frames -= 1
 
