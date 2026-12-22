@@ -4,6 +4,7 @@ const PlayerScript = preload("res://scripts/player.gd")
 const AudioManagerScript = preload("res://scripts/audio_manager.gd")
 const MiniMapScript = preload("res://scripts/mini_map.gd")
 const TrafficVehicleScript = preload("res://scripts/traffic_vehicle.gd")
+const CivilianScript = preload("res://scripts/civilian.gd")
 const SAVE_PATH := "user://detective_settings.cfg"
 
 var player: CharacterBody3D
@@ -463,6 +464,7 @@ func _civilian_profile(index: int) -> Dictionary:
 func _make_person(pos: Vector3,index: int) -> Node3D:
  var profile := _civilian_profile(index)
  var person := Node3D.new()
+ person.set_script(CivilianScript)
  person.name = str(profile.get("id","Civilian_%02d"%index))
  person.position = pos
  person.set_meta("character_name",str(profile.get("name","شخص من الحي")))
@@ -705,9 +707,10 @@ func _cycle_character() -> void:
  _show_main_menu()
 
 func _character_display_name() -> String:
- if character_type=="detective_female":
-  return "إيمان" if current_language=="ar" else ("Iman" if current_language=="en" else ("Imane" if current_language=="fr" else ("Iman" if current_language=="it" else "Imán")))
- return "عامر" if current_language=="ar" else ("Amer" if current_language=="en" else ("Amer" if current_language=="fr" else ("Amer" if current_language=="it" else "Ámer")))
+ var detectives: Dictionary = character_catalog.get("detectives",{})
+ var profile: Dictionary = detectives.get(character_type,detectives.get("detective",{}))
+ var names: Dictionary = profile.get("name",{})
+ return str(names.get(current_language,names.get("ar","عامر")))
 
 func _rebuild_player() -> void:
  var spawn_position=player.global_position
