@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101b2b"/><stop offset=".55" stop-color="#263647"/><stop offset="1" stop-color="#090f18"/></linearGradient>
+ <linearGradient id="street" x2="0" y2="1"><stop stop-color="#41464a"/><stop offset="1" stop-color="#10151b"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f7df9a"/><stop offset=".5" stop-color="#b9873b"/><stop offset="1" stop-color="#60401d"/></linearGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#25313d"/><stop offset="1" stop-color="#080e16"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#d6a75e" stop-opacity=".32"/><stop offset="1" stop-color="#d6a75e" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="950" cy="440" rx="620" ry="400" fill="url(#glow)"/>
+<!-- distant Moroccan city -->
+<g fill="#182432">
+ <path d="M0 540V265h170v-65h80v340z"/><path d="M170 540V310h210v-80h95v310z"/><path d="M380 540V260h150v-90h100v370z"/>
+ <path d="M1410 540V280h160v-75h90v335z"/><path d="M1580 540V330h170v-90h90v300z"/><path d="M1740 540V260h180v280z"/>
+</g>
+<g fill="#d8a55c" opacity=".52">
+ <g><rect x="45" y="310" width="25" height="48"/><rect x="105" y="310" width="25" height="48"/><rect x="215" y="350" width="24" height="45"/><rect x="290" y="350" width="24" height="45"/><rect x="435" y="300" width="25" height="48"/><rect x="505" y="300" width="25" height="48"/></g>
+ <g><rect x="1450" y="325" width="25" height="48"/><rect x="1515" y="325" width="25" height="48"/><rect x="1635" y="370" width="24" height="44"/><rect x="1700" y="370" width="24" height="44"/><rect x="1800" y="315" width="25" height="48"/></g>
+</g>
+<!-- side buildings -->
+<path d="M0 0h420l-55 620H0z" fill="#30343a"/><path d="M0 80h390l-18 52H0z" fill="#79583b"/><path d="M0 430h385l-12 36H0z" fill="#171d25"/>
+<path d="M1920 0h-390l45 620h345z" fill="#292f38"/><path d="M1535 105h385v45h-380z" fill="#80613e"/><path d="M1545 430h375v40h-372z" fill="#151c26"/>
+<!-- balconies / windows -->
+<g stroke="#111820" stroke-width="12" fill="#111d2a">
+ <rect x="55" y="185" width="90" height="150"/><rect x="205" y="185" width="90" height="150"/><rect x="75" y="500" width="110" height="100"/>
+ <rect x="1620" y="190" width="95" height="145"/><rect x="1770" y="190" width="95" height="145"/><rect x="1680" y="500" width="110" height="100"/>
+</g>
+<g stroke="#b58a55" stroke-width="7" fill="none"><path d="M40 345h120m-115 0v35m110-35v35M190 345h120m-115 0v35m110-35v35"/><path d="M1605 345h125m-120 0v35m115-35v35M1755 345h125m-120 0v35m115-35v35"/></g>
+<!-- shopfronts -->
+<rect x="95" y="625" width="280" height="150" fill="#111923" stroke="#a57b48" stroke-width="8"/><rect x="1550" y="625" width="280" height="150" fill="#111923" stroke="#a57b48" stroke-width="8"/>
+<path d="M95 620h280v35H95zM1550 620h280v35h-280z" fill="#b18750"/>
+<!-- road -->
+<path d="M330 1080L690 600h540l360 480z" fill="url(#street)"/>
+<path d="M690 600h540l-30 35H720z" fill="#77716a" opacity=".45"/>
+<path d="M950 690l-15 110h50l-5-110M900 900l-20 120h70l-10-120" fill="#c9a36a" opacity=".45"/>
+<!-- warm street lights -->
+<g filter="url(#blur)" opacity=".7"><circle cx="500" cy="520" r="95" fill="#d5a05c"/><circle cx="1410" cy="510" r="95" fill="#d5a05c"/></g>
+<g fill="#d9b77b"><circle cx="500" cy="510" r="14"/><circle cx="1410" cy="500" r="14"/></g>
+<g stroke="#111820" stroke-width="12" fill="none"><path d="M500 510v190M1410 500v195"/></g>
+<!-- parked vehicle -->
+<path d="M1150 770l55-80q20-28 70-30h130q50 0 75 40l48 70v105h-380z" fill="#101b28" stroke="#7e8b94" stroke-width="8"/>
+<path d="M1240 700h160l45 68h-250z" fill="#263c4d" stroke="#9a805a" stroke-width="5"/>
+<circle cx="1225" cy="875" r="38" fill="#080d13" stroke="#7c7c77" stroke-width="12"/><circle cx="1450" cy="875" r="38" fill="#080d13" stroke="#7c7c77" stroke-width="12"/>
+<!-- two detective silhouettes foreground -->
+<g>
+ <path d="M675 1080l25-250q18-85 92-105l55-18 70 18q70 20 92 105l30 250z" fill="url(#coat)" stroke="#8b744f" stroke-width="5"/>
+ <path d="M760 720q-4-100 72-130q82-22 125 43l-8 90q-95 55-189-3z" fill="#b17b54"/>
+ <path d="M750 705q-15-120 92-155q108-10 130 95l-28-18-40-48-92 28-35 78z" fill="#171b20"/>
+ <path d="M735 800l-90 280h-85l78-305q20-75 95-92z" fill="#1a2734"/>
+ <path d="M930 800l115 280h-82l-105-250z" fill="#1a2734"/>
+ <path d="M760 760l90 38 90-38-18 78-72 40-72-40z" fill="#8d704b" opacity=".65"/>
+</g>
+<g>
+ <path d="M1110 1080l18-245q16-78 83-100l55-18 68 18q72 22 90 100l20 245z" fill="#151d28" stroke="#a17b4b" stroke-width="5"/>
+ <path d="M1175 715q-5-100 73-130q83-20 123 45l-8 88q-92 55-188-3z" fill="#9f6d4e"/>
+ <path d="M1168 700q-12-120 94-155q104-8 128 92l-28-18-45-45-89 28-36 83z" fill="#15191f"/>
+ <path d="M1135 805l-85 275h-78l73-300q20-72 90-92z" fill="#202c39"/>
+ <path d="M1350 805l105 275h-82l-98-250z" fill="#202c39"/>
+ <path d="M1180 760l83 38 88-38-20 80-68 38-70-38z" fill="#b08b57" opacity=".45"/>
+</g>
+<!-- cinematic vignette -->
+<rect width="1920" height="1080" fill="none" stroke="#05090f" stroke-width="90" opacity=".72"/>
+<rect y="0" width="1920" height="1080" fill="#07101b" opacity=".18"/>
+<text x="960" y="170" text-anchor="middle" font-family="Georgia,serif" font-size="72" letter-spacing="22" fill="url(#gold)" opacity=".95">THE BLACK FILE</text>
+<text x="960" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" letter-spacing="12" fill="#d5c09a" opacity=".82">A MOROCCAN DETECTIVE STORY</text>
+<path d="M650 265h620" stroke="#b88c4b" stroke-width="2" opacity=".8"/>
+</svg>
