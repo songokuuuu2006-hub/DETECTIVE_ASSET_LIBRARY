@@ -20,7 +20,7 @@ func _ready() -> void:
  ambience_player.volume_db = -24.0
  add_child(ambience_player)
  ambience_player.play()
- ambience_playback = ambience_player.get_stream_playback()
+ ambience_playback = ambience_player.get_stream_playback() as AudioStreamGeneratorPlayback
  effect_player = AudioStreamPlayer.new()
  var effects := AudioStreamGenerator.new()
  effects.mix_rate = RATE
@@ -29,7 +29,7 @@ func _ready() -> void:
  effect_player.volume_db = -12.0
  add_child(effect_player)
  effect_player.play()
- effect_playback = effect_player.get_stream_playback()
+ effect_playback = effect_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _process(_delta: float) -> void:
  if ambience_playback == null: return
