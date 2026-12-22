@@ -85,9 +85,9 @@ func _physics_process(delta: float) -> void:
   move_and_slide()
  else:
   var stopped_for_signal:=false
-  if direction<0.0 and global_position.z<=10.0 and global_position.z>=8.5 and signal_open_direction>0.0:
+  if direction<0.0 and global_position.z<=10.0 and global_position.z>=8.5 and signal_open_direction!=-1.0:
    stopped_for_signal=true
-  elif direction>0.0 and global_position.z>=6.0 and global_position.z<=7.5 and signal_open_direction<0.0:
+  elif direction>0.0 and global_position.z>=6.0 and global_position.z<=7.5 and signal_open_direction!=1.0:
    stopped_for_signal=true
   if not stopped_for_signal:
    global_position.z+=direction*cruise_speed*delta
