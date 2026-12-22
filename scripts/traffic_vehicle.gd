@@ -7,6 +7,8 @@ var cruise_speed := 5.0
 var direction := -1.0
 var body_color := Color(0.75,0.12,0.08)
 var vehicle_label := "Car"
+var signal_open_direction := -1.0
+var signal_yellow := false
 
 func configure(kind: String, color: Color, lane_direction: float, start_speed: float) -> void:
  vehicle_type=kind
@@ -82,6 +84,12 @@ func _physics_process(delta: float) -> void:
   velocity=forward*speed
   move_and_slide()
  else:
-  global_position.z+=direction*cruise_speed*delta
+  var stopped_for_signal:=false
+  if direction<0.0 and global_position.z<=10.0 and global_position.z>=8.5 and signal_open_direction>0.0:
+   stopped_for_signal=true
+  elif direction>0.0 and global_position.z>=6.0 and global_position.z<=7.5 and signal_open_direction<0.0:
+   stopped_for_signal=true
+  if not stopped_for_signal:
+   global_position.z+=direction*cruise_speed*delta
   if global_position.z < -36.0: global_position.z=36.0
   if global_position.z > 36.0: global_position.z=-36.0
