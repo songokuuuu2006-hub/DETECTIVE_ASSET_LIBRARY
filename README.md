@@ -4,9 +4,11 @@
 This repository contains the active Godot project for the first DETECTIVE chapter. Target platform: Android phones, landscape orientation, offline-first.
 
 ## Implemented in the current prototype
-- Procedural 3D street block with road, sidewalks, building shells, shop entrance and clue prop.
+- Procedural Moroccan street block with sidewalks, building shells, shopfronts, randomized Arabic business signs, street-name plates and clue prop.
+- Road-safety details: zebra crossing, stop line, pedestrian crossing signs and animated traffic lights.
+- In-game clock with an accelerated day/night cycle and randomly changing sunny, windy, cloudy, foggy, rainy and winter weather; rain and snow-like particles appear during precipitation.
 - Third-person player controller.
-- On-screen hold controls for forward/back/left/right and run, plus an interaction button.
+- On-screen hold controls for forward/back/left/right and running, plus an interaction button.
 - A first evidence interaction, branching witness questions, follow-up clue, objective HUD, and in-game case-file view.
 - A live Moroccan street traffic prototype: cars, taxis, delivery trucks and motorcycles, with player enter/drive/exit controls.
 - Procedural distant crowd-vocal ambience, footsteps and interaction sound effects.
