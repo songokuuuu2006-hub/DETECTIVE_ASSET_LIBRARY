@@ -4,35 +4,103 @@ extends CharacterBody3D
 @export var run_speed: float = 6.5
 @export var gravity: float = 18.0
 
+var body_visual: Node3D
+var left_leg: MeshInstance3D
+var right_leg: MeshInstance3D
+var left_arm: MeshInstance3D
+var right_arm: MeshInstance3D
+var gait_time := 0.0
+
 func _ready() -> void:
  var collision := CollisionShape3D.new()
  var capsule := CapsuleShape3D.new()
- capsule.radius=0.38
- capsule.height=1.8
+ capsule.radius=0.34
+ capsule.height=1.82
  collision.shape=capsule
  add_child(collision)
- var visual := MeshInstance3D.new()
- var mesh := CapsuleMesh.new()
- mesh.radius=0.36
- mesh.height=1.8
- visual.mesh=mesh
- visual.position.y=0.9
+ body_visual=Node3D.new()
+ body_visual.name="CharacterVisual"
+ add_child(body_visual)
+ var female := str(get_meta("character_type","detective"))=="detective_female"
+ var skin := _mat(Color(0.58,0.38,0.27))
+ var jacket := _mat(Color(0.075,0.13,0.19))
+ var trousers := _mat(Color(0.12,0.14,0.17))
+ _part("Torso",Vector3(0,1.17,0),Vector3(0.48,0.68,0.28),jacket)
+ _part("Shirt",Vector3(0,1.24,0.285),Vector3(0.16,0.40,0.025),_mat(Color(0.78,0.75,0.66)))
+ _part("Neck",Vector3(0,1.67,0),Vector3(0.12,0.16,0.12),skin)
+ _part("Head",Vector3(0,1.98,0),Vector3(0.23,0.30,0.22),skin)
+ _part("Hair",Vector3(0,2.20,-0.025),Vector3(0.245,0.13,0.23),_mat(Color(0.075,0.055,0.045)))
+ if female:
+  _part("HairBack",Vector3(0,1.97,-0.16),Vector3(0.25,0.40,0.12),_mat(Color(0.075,0.055,0.045)))
+  _part("HairSideL",Vector3(-0.20,1.98,0.02),Vector3(0.07,0.30,0.12),_mat(Color(0.075,0.055,0.045)))
+  _part("HairSideR",Vector3(0.20,1.98,0.02),Vector3(0.07,0.30,0.12),_mat(Color(0.075,0.055,0.045)))
+ _part("Nose",Vector3(0,1.98,0.205),Vector3(0.055,0.09,0.07),skin)
+ for side in [-1.0,1.0]:
+  _part("Eye",Vector3(side*0.085,2.06,0.195),Vector3(0.027,0.025,0.018),_mat(Color(0.035,0.025,0.02)))
+  _part("Ear",Vector3(side*0.235,1.99,0),Vector3(0.055,0.10,0.07),skin)
+  left_leg=_make_limb(Vector3(side*0.16,0.72,0),Vector3(side*0.16,0.20,0),0.13,trousers)
+  if side>0: right_leg=left_leg
+  left_arm=_make_limb(Vector3(-0.34,1.36,0),Vector3(-0.42,0.82,0),0.105,jacket)
+  right_arm=_make_limb(Vector3(0.34,1.36,0),Vector3(0.42,0.82,0),0.105,jacket)
+  _part("Hand",Vector3(side*0.43,0.72,0.015),Vector3(0.10,0.13,0.09),skin)
+  _part("Boot",Vector3(side*0.16,0.09,-0.07),Vector3(0.15,0.09,0.25),_mat(Color(0.055,0.05,0.045)))
+ left_leg=_make_limb(Vector3(-0.16,0.72,0),Vector3(-0.16,0.20,0),0.13,trousers)
+ right_leg=_make_limb(Vector3(0.16,0.72,0),Vector3(0.16,0.20,0),0.13,trousers)
+ _part("Belt",Vector3(0,0.83,0),Vector3(0.43,0.07,0.27),_mat(Color(0.07,0.065,0.055)))
+ _part("Badge",Vector3(0.28,1.42,0.15),Vector3(0.09,0.12,0.025),_mat(Color(0.78,0.62,0.28)))
+
+func _mat(color: Color) -> StandardMaterial3D:
  var material := StandardMaterial3D.new()
- material.albedo_color=Color(0.10,0.16,0.22)
- visual.material_override=material
- add_child(visual)
+ material.albedo_color=color
+ material.roughness=0.78
+ return material
+
+func _part(label: String,pos: Vector3,dimensions: Vector3,material: Material) -> MeshInstance3D:
+ var part := MeshInstance3D.new()
+ var mesh := SphereMesh.new()
+ mesh.radius=0.5
+ mesh.height=1.0
+ part.mesh=mesh
+ part.name=label
+ part.position=pos
+ part.scale=dimensions*2.0
+ part.material_override=material
+ body_visual.add_child(part)
+ return part
+
+func _make_limb(a: Vector3,b: Vector3,radius: float,material: Material) -> MeshInstance3D:
+ var limb := MeshInstance3D.new()
+ var mesh := CylinderMesh.new()
+ mesh.top_radius=radius*0.82
+ mesh.bottom_radius=radius
+ mesh.height=a.distance_to(b)
+ limb.mesh=mesh
+ limb.position=(a+b)*0.5
+ limb.look_at(limb.position+(b-a),Vector3.UP)
+ limb.rotate_object_local(Vector3.RIGHT,PI/2.0)
+ limb.material_override=material
+ body_visual.add_child(limb)
+ return limb
 
 func _physics_process(delta: float) -> void:
  var input_vector := Input.get_vector("move_left","move_right","move_forward","move_back")
  var direction := Vector3(input_vector.x,0,input_vector.y).normalized()
+ var moving := direction.length()>0.05
  var speed := run_speed if Input.is_action_pressed("run_action") or Input.is_key_pressed(KEY_SHIFT) else walk_speed
- if direction.length()>0.05:
+ if moving:
   velocity.x=direction.x*speed
   velocity.z=direction.z*speed
   rotation.y=lerp_angle(rotation.y,atan2(-direction.x,-direction.z),delta*8.0)
+  gait_time += delta*(11.0 if speed==run_speed else 7.0)
  else:
   velocity.x=move_toward(velocity.x,0,walk_speed*5.0*delta)
   velocity.z=move_toward(velocity.z,0,walk_speed*5.0*delta)
+ if left_leg and right_leg:
+  var swing := sin(gait_time)*0.48 if moving else 0.0
+  left_leg.rotation.x=swing
+  right_leg.rotation.x=-swing
+  left_arm.rotation.x=-swing*0.7
+  right_arm.rotation.x=swing*0.7
  if not is_on_floor():
   velocity.y-=gravity*delta
  else:
