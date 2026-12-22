@@ -7,7 +7,10 @@ This repository contains the active Godot project for the first DETECTIVE chapte
 - Procedural 3D street block with road, sidewalks, building shells, shop entrance and clue prop.
 - Third-person player controller.
 - On-screen hold controls for forward/back/left/right and run, plus an interaction button.
-- A first evidence interaction, witness follow-up clue, objective HUD, and in-game case-file view.
+- A first evidence interaction, branching witness questions, follow-up clue, objective HUD, and in-game case-file view.
+- A live Moroccan street traffic prototype: cars, taxis, delivery trucks and motorcycles, with player enter/drive/exit controls.
+- Procedural distant crowd-vocal ambience, footsteps and interaction sound effects.
+- Five-language UI coverage for Arabic, French, English, Italian and Spanish, including vehicle prompts, map objectives and witness dialogue.
 - Investigation progress (evidence, witness statement, second clue) saved locally and restored on relaunch.
 - Main menu, language cycling (Arabic, French, English, Italian, Spanish), quality and frame-rate settings.
 - Settings saved locally through Godot ConfigFile.
