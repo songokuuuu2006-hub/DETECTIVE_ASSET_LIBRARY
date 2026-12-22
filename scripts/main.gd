@@ -50,6 +50,7 @@ var inside_shop := false
 var shop_return_position := Vector3.ZERO
 var active_shop_name := ""
 var shop_interior_sign: Label3D
+var character_catalog: Dictionary = {}
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة.","splash_subtitle":"الملف الأسود","loading":"تهيئة المشهد...","game_title":"DETECTIVE | الملف الأسود","case_status_complete":"حالة الملف: مكتمل","case_status_progress":"حالة الملف: قيد التحقيق","case_evidence":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","case_statement":"الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.","case_extra":"معلومة إضافية: الرقم على القصاصة يبدأ بـ 27."},
@@ -95,6 +96,7 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
  _load_settings()
+ _load_character_database()
  AudioServer.set_bus_mute(0,not audio_enabled)
  audio_manager = AudioManagerScript.new()
  add_child(audio_manager)
@@ -443,22 +445,73 @@ func _make_palm(pos: Vector3) -> void:
   leaf.material_override=_material(Color(0.16,0.34,0.18))
   add_child(leaf)
 
+func _load_character_database() -> void:
+ var file := FileAccess.open("res://data/characters.json",FileAccess.READ)
+ if file == null:
+  push_warning("Character database is missing; using built-in fallback profiles.")
+  return
+ var parsed = JSON.parse_string(file.get_as_text())
+ if parsed is Dictionary:
+  character_catalog = parsed
+
+func _civilian_profile(index: int) -> Dictionary:
+ var people: Array = character_catalog.get("civilians",[])
+ if index >= 0 and index < people.size() and people[index] is Dictionary:
+  return people[index]
+ return {"id":"npc_%02d"%(index+1),"name":"شخص من الحي","role":"مدني","ar":"ما عنديش معلومات إضافية دابا."}
+
 func _make_person(pos: Vector3,index: int) -> Node3D:
+ var profile := _civilian_profile(index)
  var person := Node3D.new()
- person.name = "Civilian_%02d"%index
+ person.name = str(profile.get("id","Civilian_%02d"%index))
  person.position = pos
- var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index%4])
- var clothes := _material([Color(0.16,0.22,0.30),Color(0.42,0.19,0.13),Color(0.20,0.30,0.22),Color(0.40,0.34,0.25)][index%4])
- _add_ellipsoid(person,"Torso",Vector3(0,1.12,0),Vector3(0.48,0.68,0.27),clothes)
- _add_ellipsoid(person,"Head",Vector3(0,2.02,0),Vector3(0.23,0.30,0.22),skin)
- _add_ellipsoid(person,"Hair",Vector3(0,2.25,-0.025),Vector3(0.24,0.13,0.23),_material(Color(0.10,0.075,0.055)))
- for side in [-1.0,1.0]:
-  _add_limb(person,"Arm",Vector3(side*0.34,1.30,0),Vector3(side*0.48,0.78,0.02),0.105,skin if index==1 else clothes)
-  _add_limb(person,"Leg",Vector3(side*0.16,0.68,0),Vector3(side*0.17,0.16,0.02),0.13,clothes)
-  _add_ellipsoid(person,"Shoe",Vector3(side*0.17,0.08,-0.07),Vector3(0.14,0.08,0.24),_material(Color(0.08,0.07,0.06)))
- _add_ellipsoid(person,"Nose",Vector3(0,2.00,0.205),Vector3(0.055,0.09,0.07),skin)
- for side in [-1.0,1.0]:
-  _add_ellipsoid(person,"Eye",Vector3(side*0.085,2.07,0.194),Vector3(0.027,0.025,0.018),_material(Color(0.045,0.035,0.03)))
+ person.set_meta("character_name",str(profile.get("name","شخص من الحي")))
+ person.set_meta("character_role",str(profile.get("role","مدني")))
+ person.set_meta("dialogue_ar",str(profile.get("ar","")))
+ var female := index in [1,3,5,8]
+ var model_path := "res://assets/characters/business-woman.glb" if female else "res://assets/characters/business-man.glb"
+ var model_loaded := false
+ if ResourceLoader.exists(model_path):
+  var packed := load(model_path) as PackedScene
+  if packed != null:
+   var model := packed.instantiate() as Node3D
+   if model != null:
+    model.name = "Civilian3DModel"
+    model.scale = Vector3(0.82,0.82,0.82)
+    model.rotation.y = PI
+    person.add_child(model)
+    var animators := model.find_children("*","AnimationPlayer",true,false)
+    if not animators.is_empty():
+     var animator := animators[0] as AnimationPlayer
+     for clip in animator.get_animation_list():
+      var clip_lower := clip.to_lower()
+      if clip_lower.contains("idle") or clip_lower.contains("walk"):
+       animator.play(clip)
+       break
+    model_loaded = true
+ if not model_loaded:
+  var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index%4])
+  var clothes := _material([Color(0.16,0.22,0.30),Color(0.42,0.19,0.13),Color(0.20,0.30,0.22),Color(0.40,0.34,0.25)][index%4])
+  _add_ellipsoid(person,"Torso",Vector3(0,1.12,0),Vector3(0.48,0.68,0.27),clothes)
+  _add_ellipsoid(person,"Head",Vector3(0,2.02,0),Vector3(0.23,0.30,0.22),skin)
+  _add_ellipsoid(person,"Hair",Vector3(0,2.25,-0.025),Vector3(0.24,0.13,0.23),_material(Color(0.10,0.075,0.055)))
+  for side in [-1.0,1.0]:
+   _add_limb(person,"Arm",Vector3(side*0.34,1.30,0),Vector3(side*0.48,0.78,0.02),0.105,skin if index==1 else clothes)
+   _add_limb(person,"Leg",Vector3(side*0.16,0.68,0),Vector3(side*0.17,0.16,0.02),0.13,clothes)
+   _add_ellipsoid(person,"Shoe",Vector3(side*0.17,0.08,-0.07),Vector3(0.14,0.08,0.24),_material(Color(0.08,0.07,0.06)))
+  _add_ellipsoid(person,"Nose",Vector3(0,2.00,0.205),Vector3(0.055,0.09,0.07),skin)
+  for side in [-1.0,1.0]:
+   _add_ellipsoid(person,"Eye",Vector3(side*0.085,2.07,0.194),Vector3(0.027,0.025,0.018),_material(Color(0.045,0.035,0.03)))
+ var name_tag := Label3D.new()
+ name_tag.name = "CivilianName"
+ name_tag.text = str(profile.get("name","شخص من الحي"))
+ name_tag.font_size = 22
+ name_tag.pixel_size = 0.007
+ name_tag.position = Vector3(0,2.55,0)
+ name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+ name_tag.modulate = Color(0.95,0.88,0.72)
+ name_tag.outline_size = 5
+ person.add_child(name_tag)
  return person
 
 func _add_limb(parent: Node3D,label: String,a: Vector3,b: Vector3,radius: float,mat: Material) -> void:
