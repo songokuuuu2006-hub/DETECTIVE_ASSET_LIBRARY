@@ -52,7 +52,9 @@ const EXTRA_TEXTS := {
 
 func _process(delta: float) -> void:
  if game_started and is_instance_valid(player):
-  if driving and is_instance_valid(player.driving_vehicle):\n   player.global_position=player.driving_vehicle.global_position+Vector3(0,0.2,0)\n  if is_instance_valid(mini_map):
+  if driving and is_instance_valid(player.driving_vehicle):
+   player.global_position=player.driving_vehicle.global_position+Vector3(0,0.2,0)
+  if is_instance_valid(mini_map):
    mini_map.player_position=Vector2(player.global_position.x,player.global_position.z)
    mini_map.target_position=Vector2(waypoint.x,waypoint.z)
    mini_map.queue_redraw()
@@ -61,7 +63,9 @@ func _process(delta: float) -> void:
    if step_timer>0.34:
     audio_manager.play_footstep()
     step_timer=0.0
-    vehicle_hint_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))\n vehicle_hint_label.position=Vector2(420,630); vehicle_hint_label.size=Vector2(430,34)\n last_step_position=player.global_position
+    vehicle_hint_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))
+ vehicle_hint_label.position=Vector2(420,630); vehicle_hint_label.size=Vector2(430,34)
+ last_step_position=player.global_position
 
 func _ready() -> void:
  _load_settings()
