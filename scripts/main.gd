@@ -50,6 +50,13 @@ const EXTRA_TEXTS := {
  "es":{"vehicle_enter":"Subir / Bajar","vehicle_exited":"Has bajado del vehículo","vehicle_near":"Acércate primero a un vehículo","vehicle_driving":"Conduciendo • usa los controles direccionales","vehicle_exit_hint":"Pulsa Subir / Bajar para salir","map_title":"Mapa • el punto rojo marca tu objetivo","witness_prompt":"El testigo duda. Elige una pregunta concreta:","ask_car":"1 • Preguntar por el vehículo","ask_time":"2 • Preguntar por la hora de salida","show_evidence":"3 • Mostrar la pista","car_answer":"Testigo: una furgoneta blanca con la marca de una pegatina azul en la puerta. No vi la matrícula completa.","time_answer":"Testigo: salió poco después del cierre. El conductor llevaba un sobre marrón.","evidence_answer":"Testigo: vi ese símbolo en un sobre junto a la puerta. El recibo tenía el número 27-04. Examina la puerta.","no_evidence":"Aún no tienes una pista. Sigue el punto rojo.","ask_first":"Pregúntame primero por el vehículo o la hora de salida.","door_result":"La puerta de la tienda tiene una marca reciente de sobre y un sello de una empresa local de transporte. Primera inspección registrada.","empty_case":"El expediente está vacío por ahora.","objective_final":"Primera inspección completada. Expediente guardado.","objective_door":"Objetivo: examina la puerta de la tienda en el punto rojo.","objective_witness":"Objetivo: interroga al testigo en el callejón (punto rojo).","objective_crate":"Objetivo: llega a la caja junto a la tienda (punto rojo).","map_player":"Tú","map_target":"Objetivo"}
 }
 
+
+EXTRA_TEXTS["ar"].merge({"game_title":"DETECTIVE | الملف الأسود","case_status_complete":"حالة الملف: مكتمل","case_status_progress":"حالة الملف: قيد التحقيق","case_evidence":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","case_statement":"الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.","case_extra":"معلومة إضافية: الرقم على القصاصة يبدأ بـ 27."})
+EXTRA_TEXTS["fr"].merge({"game_title":"DETECTIVE | Le dossier noir","case_status_complete":"Dossier : terminé","case_status_progress":"Dossier : enquête en cours","case_evidence":"Indice : un papier avec un symbole bleu et un numéro incomplet.","case_statement":"Témoignage : un véhicule a quitté le magasin avec une trace d'autocollant bleu.","case_extra":"Information : le numéro sur le papier commence par 27."})
+EXTRA_TEXTS["en"].merge({"game_title":"DETECTIVE | The Black File","case_status_complete":"Case status: complete","case_status_progress":"Case status: investigation in progress","case_evidence":"Evidence: a slip with a blue symbol and an incomplete number.","case_statement":"Statement: a vehicle left near the shop with a blue sticker mark.","case_extra":"Additional detail: the number on the slip begins with 27."})
+EXTRA_TEXTS["it"].merge({"game_title":"DETECTIVE | Il dossier nero","case_status_complete":"Stato del caso: completato","case_status_progress":"Stato del caso: indagine in corso","case_evidence":"Prova: un foglio con un simbolo blu e un numero incompleto.","case_statement":"Testimonianza: un veicolo è partito vicino al negozio con un segno blu.","case_extra":"Dettaglio: il numero sul foglio inizia con 27."})
+EXTRA_TEXTS["es"].merge({"game_title":"DETECTIVE | El expediente negro","case_status_complete":"Estado del caso: completado","case_status_progress":"Estado del caso: investigación en curso","case_evidence":"Prueba: un papel con un símbolo azul y un número incompleto.","case_statement":"Declaración: un vehículo salió cerca de la tienda con una marca azul.","case_extra":"Detalle adicional: el número del papel empieza por 27."})
+
 func _process(delta: float) -> void:
  if game_started and is_instance_valid(player):
   if driving and is_instance_valid(player.driving_vehicle):
@@ -327,7 +334,7 @@ func _show_main_menu() -> void:
  for child in menu_root.get_children(): child.queue_free()
  menu_root.visible=true
  var panel := _panel(menu_root,Vector2(0.5,0.5),Vector2(0.72,0.66))
- var title := _label(panel,"DETECTIVE  |  الملف الأسود",32,Color.WHITE)
+ var title := _label(panel,tr_text("game_title"),32,Color.WHITE)
  title.position=Vector2(10,35); title.size=Vector2(500,58); title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  _add_button(panel,tr_text("start"),Vector2(130,125),Vector2(260,50),_start_game)
  _add_button(panel,tr_text("settings"),Vector2(130,190),Vector2(260,50),_show_settings)
@@ -522,13 +529,13 @@ func _show_case_file() -> void:
  if not evidence_collected and not witness_questioned:
   dialogue_label.text=tr_text("empty_case")
   return
- var lines := ["حالة الملف: "+("مكتمل" if second_clue_found else "قيد التحقيق")]
+ var lines := [tr_text("case_status_complete") if second_clue_found else tr_text("case_status_progress")]
  if evidence_collected:
-  lines.append("الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.")
+  lines.append(tr_text("case_evidence"))
  if witness_questioned:
-  lines.append("الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.")
+  lines.append(tr_text("case_statement"))
  if second_clue_found:
-  lines.append("معلومة إضافية: الرقم على القصاصة يبدأ بـ 27.")
+  lines.append(tr_text("case_extra"))
  dialogue_label.text="\\n".join(lines)
 
 func _panel(parent: Control,anchor: Vector2,size_factor: Vector2) -> Control:
