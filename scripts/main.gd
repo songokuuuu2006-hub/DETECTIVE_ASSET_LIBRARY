@@ -89,6 +89,7 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
  _load_settings()
+ AudioServer.set_bus_mute(0,not audio_enabled)
  audio_manager = AudioManagerScript.new()
  add_child(audio_manager)
  _ensure_actions()
@@ -935,9 +936,14 @@ func _add_hold_button(parent: Control,value: String,pos: Vector2,size: Vector2,a
   button.position=pos
  button.add_theme_font_size_override("font_size",16)
  _style_game_button(button,true)
- button.button_down.connect(func(): Input.action_press(action))
- button.button_up.connect(func(): Input.action_release(action))
+ button.focus_mode = Control.FOCUS_NONE
+ button.button_down.connect(_set_touch_action.bind(action,true))
+ button.button_up.connect(_set_touch_action.bind(action,false))
  parent.add_child(button)
+
+func _set_touch_action(action: String, pressed: bool) -> void:
+ if is_instance_valid(player) and player.has_method("set_touch_action"):
+  player.set_touch_action(action,pressed)
 
 func _style_game_button(button: Button, translucent: bool) -> void:
  var normal:=StyleBoxFlat.new()
