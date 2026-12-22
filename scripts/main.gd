@@ -632,48 +632,86 @@ func _show_splash() -> void:
  _show_detective_loading()
 
 func _show_detective_loading() -> void:
- var stage:=Control.new()
+ var stage := Control.new()
  stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- stage.modulate.a=0.0
+ stage.modulate.a = 0.0
+ stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
  menu_root.add_child(stage)
 
- # Final key art is loaded from the project asset folder.
- # Keep a clean dark fallback if the artwork has not been uploaded yet.
- var artwork_path := "res://assets/images/detective_loading_background.webp"
- if ResourceLoader.exists(artwork_path):
-  var artwork := TextureRect.new()
-  artwork.name="DetectiveLoadingArtwork"
-  artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-  artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-  artwork.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-  artwork.texture=load(artwork_path) as Texture2D
-  stage.add_child(artwork)
- else:
-  var fallback:=ColorRect.new()
-  fallback.color=Color(0.018,0.027,0.045,1)
-  fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-  stage.add_child(fallback)
+ # This artwork is committed to the repository; it is not an optional external download.
+ var artwork := TextureRect.new()
+ artwork.name = "DetectiveLoadingArtwork"
+ artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+ artwork.texture = load("res://assets/images/detective_loading_background.svg") as Texture2D
+ stage.add_child(artwork)
 
- # The artwork already contains the gold loading-frame outline.
- # Cover its printed static fill/text and draw a live progress indicator.
- var bar_cover:=_splash_rect(stage,Vector2(390,635),Vector2(500,25),Color(0.018,0.014,0.010,0.96))
- bar_cover.z_index=2
- var bar_fill:=_splash_rect(stage,Vector2(394,641),Vector2(0,13),Color(0.91,0.69,0.32,0.98))
- bar_fill.z_index=3
- var percent_cover:=_splash_rect(stage,Vector2(555,675),Vector2(170,28),Color(0.012,0.014,0.020,0.92))
- percent_cover.z_index=2
- var percent:=_label(stage,"LOADING  0%",18,Color(0.96,0.90,0.78))
- percent.position=Vector2(390,675)
- percent.size=Vector2(500,30)
- percent.z_index=4
- percent.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var reveal:=create_tween()
- reveal.tween_property(stage,"modulate:a",1.0,0.6)
+ var shade := ColorRect.new()
+ shade.color = Color(0.015,0.025,0.04,0.22)
+ shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ stage.add_child(shade)
+
+ var brand := _label(stage,"UMARUX",34,Color(0.93,0.76,0.47))
+ brand.anchor_left = 0.0
+ brand.anchor_right = 1.0
+ brand.anchor_top = 0.77
+ brand.anchor_bottom = 0.83
+ brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ brand.add_theme_color_override("font_shadow_color",Color.BLACK)
+ brand.add_theme_constant_override("shadow_offset_y",3)
+
+ var bar_back := ColorRect.new()
+ bar_back.name = "LoadingBarBackground"
+ bar_back.anchor_left = 0.24
+ bar_back.anchor_right = 0.76
+ bar_back.anchor_top = 0.86
+ bar_back.anchor_bottom = 0.885
+ bar_back.color = Color(0.035,0.045,0.06,0.94)
+ bar_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ stage.add_child(bar_back)
+
+ var bar_border := Panel.new()
+ bar_border.anchor_left = 0.24
+ bar_border.anchor_right = 0.76
+ bar_border.anchor_top = 0.86
+ bar_border.anchor_bottom = 0.885
+ var border_style := StyleBoxFlat.new()
+ border_style.bg_color = Color(0,0,0,0)
+ border_style.border_color = Color(0.82,0.65,0.36,0.95)
+ border_style.set_border_width_all(2)
+ border_style.set_corner_radius_all(5)
+ bar_border.add_theme_stylebox_override("panel",border_style)
+ bar_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ stage.add_child(bar_border)
+
+ var bar_fill := ColorRect.new()
+ bar_fill.name = "LoadingProgress"
+ bar_fill.anchor_left = 0.245
+ bar_fill.anchor_right = 0.245
+ bar_fill.anchor_top = 0.865
+ bar_fill.anchor_bottom = 0.88
+ bar_fill.color = Color(0.91,0.69,0.32,1)
+ bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ stage.add_child(bar_fill)
+
+ var percent := _label(stage,"LOADING  0%",18,Color(0.98,0.92,0.80))
+ percent.anchor_left = 0.2
+ percent.anchor_right = 0.8
+ percent.anchor_top = 0.895
+ percent.anchor_bottom = 0.945
+ percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ percent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+ var reveal := create_tween()
+ reveal.tween_property(stage,"modulate:a",1.0,0.55)
  for value in range(101):
-  bar_fill.size.x=492.0*float(value)/100.0
-  percent.text="LOADING  %d%%"%value
+  bar_fill.anchor_right = 0.245 + 0.51 * float(value) / 100.0
+  percent.text = "LOADING  %d%%" % value
   await get_tree().create_timer(0.025).timeout
- await get_tree().create_timer(0.25).timeout
+ await get_tree().create_timer(0.35).timeout
  stage.queue_free()
  _show_main_menu()
 
