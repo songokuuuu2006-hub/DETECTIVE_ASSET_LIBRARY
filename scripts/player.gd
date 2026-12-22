@@ -49,6 +49,16 @@ func _ready() -> void:
  right_leg=_make_limb(Vector3(0.16,0.72,0),Vector3(0.16,0.20,0),0.13,trousers)
  _part("Belt",Vector3(0,0.83,0),Vector3(0.43,0.07,0.27),_mat(Color(0.07,0.065,0.055)))
  _part("Badge",Vector3(0.28,1.42,0.15),Vector3(0.09,0.12,0.025),_mat(Color(0.78,0.62,0.28)))
+ var name_tag:=Label3D.new()
+ name_tag.name="DetectiveName"
+ name_tag.text=str(get_meta("character_name","عامر"))
+ name_tag.font_size=28
+ name_tag.pixel_size=0.006
+ name_tag.position=Vector3(0,2.55,0)
+ name_tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ name_tag.modulate=Color(0.96,0.86,0.62)
+ name_tag.outline_size=7
+ body_visual.add_child(name_tag)
 
 func _mat(color: Color) -> StandardMaterial3D:
  var material := StandardMaterial3D.new()
