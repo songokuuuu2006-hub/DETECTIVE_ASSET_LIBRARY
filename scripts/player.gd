@@ -11,6 +11,8 @@ var left_arm: MeshInstance3D
 var right_arm: MeshInstance3D
 var gait_time := 0.0
 var driving_vehicle
+var animation_player: AnimationPlayer
+var active_animation := ""
 
 func _ready() -> void:
  var collision := CollisionShape3D.new()
@@ -22,6 +24,32 @@ func _ready() -> void:
  body_visual=Node3D.new()
  body_visual.name="CharacterVisual"
  add_child(body_visual)
+ if not _load_realistic_character():
+  _build_procedural_fallback()
+ _add_name_tag()
+
+func _load_realistic_character() -> bool:
+ var female := str(get_meta("character_type","detective"))=="detective_female"
+ var asset_path := "res://assets/characters/business-woman.glb" if female else "res://assets/characters/business-man.glb"
+ if not ResourceLoader.exists(asset_path):
+  return false
+ var packed := load(asset_path) as PackedScene
+ if packed == null:
+  push_warning("Detective character asset could not be loaded: "+asset_path)
+  return false
+ var model := packed.instantiate() as Node3D
+ if model == null:
+  return false
+ model.name="RealisticDetectiveModel"
+ model.rotation.y=PI
+ body_visual.add_child(model)
+ var players := model.find_children("*","AnimationPlayer",true,false)
+ if not players.is_empty():
+  animation_player=players[0] as AnimationPlayer
+  _play_locomotion("idle")
+ return true
+
+func _build_procedural_fallback() -> void:
  var female := str(get_meta("character_type","detective"))=="detective_female"
  var skin := _mat(Color(0.58,0.38,0.27))
  var jacket := _mat(Color(0.075,0.13,0.19))
@@ -39,26 +67,38 @@ func _ready() -> void:
  for side in [-1.0,1.0]:
   _part("Eye",Vector3(side*0.085,2.06,0.195),Vector3(0.027,0.025,0.018),_mat(Color(0.035,0.025,0.02)))
   _part("Ear",Vector3(side*0.235,1.99,0),Vector3(0.055,0.10,0.07),skin)
-  left_leg=_make_limb(Vector3(side*0.16,0.72,0),Vector3(side*0.16,0.20,0),0.13,trousers)
-  if side>0: right_leg=left_leg
-  left_arm=_make_limb(Vector3(-0.34,1.36,0),Vector3(-0.42,0.82,0),0.105,jacket)
-  right_arm=_make_limb(Vector3(0.34,1.36,0),Vector3(0.42,0.82,0),0.105,jacket)
   _part("Hand",Vector3(side*0.43,0.72,0.015),Vector3(0.10,0.13,0.09),skin)
   _part("Boot",Vector3(side*0.16,0.09,-0.07),Vector3(0.15,0.09,0.25),_mat(Color(0.055,0.05,0.045)))
  left_leg=_make_limb(Vector3(-0.16,0.72,0),Vector3(-0.16,0.20,0),0.13,trousers)
  right_leg=_make_limb(Vector3(0.16,0.72,0),Vector3(0.16,0.20,0),0.13,trousers)
+ left_arm=_make_limb(Vector3(-0.34,1.36,0),Vector3(-0.42,0.82,0),0.105,jacket)
+ right_arm=_make_limb(Vector3(0.34,1.36,0),Vector3(0.42,0.82,0),0.105,jacket)
  _part("Belt",Vector3(0,0.83,0),Vector3(0.43,0.07,0.27),_mat(Color(0.07,0.065,0.055)))
  _part("Badge",Vector3(0.28,1.42,0.15),Vector3(0.09,0.12,0.025),_mat(Color(0.78,0.62,0.28)))
+
+func _add_name_tag() -> void:
  var name_tag:=Label3D.new()
  name_tag.name="DetectiveName"
  name_tag.text=str(get_meta("character_name","عامر"))
  name_tag.font_size=28
  name_tag.pixel_size=0.006
- name_tag.position=Vector3(0,2.55,0)
+ name_tag.position=Vector3(0,2.30,0)
  name_tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  name_tag.modulate=Color(0.96,0.86,0.62)
  name_tag.outline_size=7
  body_visual.add_child(name_tag)
+
+func _play_locomotion(kind: String) -> void:
+ if animation_player==null:
+  return
+ var wanted := kind.to_lower()
+ for clip_name in animation_player.get_animation_list():
+  var lower_name := clip_name.to_lower()
+  if lower_name.contains(wanted):
+   if active_animation!=clip_name:
+    animation_player.play(clip_name,0.22)
+    active_animation=clip_name
+   return
 
 func _mat(color: Color) -> StandardMaterial3D:
  var material := StandardMaterial3D.new()
@@ -120,15 +160,18 @@ func _physics_process(delta: float) -> void:
   velocity.z=direction.z*speed
   rotation.y=lerp_angle(rotation.y,atan2(-direction.x,-direction.z),delta*8.0)
   gait_time += delta*(11.0 if speed==run_speed else 7.0)
+  _play_locomotion("run" if speed==run_speed else "walk")
  else:
   velocity.x=move_toward(velocity.x,0,walk_speed*5.0*delta)
   velocity.z=move_toward(velocity.z,0,walk_speed*5.0*delta)
- if left_leg and right_leg:
+  _play_locomotion("idle")
+ if animation_player==null and left_leg and right_leg:
   var swing := sin(gait_time)*0.48 if moving else 0.0
   left_leg.rotation.x=swing
   right_leg.rotation.x=-swing
-  left_arm.rotation.x=-swing*0.7
-  right_arm.rotation.x=swing*0.7
+  if left_arm and right_arm:
+   left_arm.rotation.x=-swing*0.7
+   right_arm.rotation.x=swing*0.7
  if not is_on_floor():
   velocity.y-=gravity*delta
  else:
