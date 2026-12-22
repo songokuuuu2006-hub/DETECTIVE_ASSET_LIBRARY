@@ -390,6 +390,7 @@ func _interact() -> void:
  elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
   _show_witness_choices()
  elif player.global_position.distance_to(Vector3(-7.5,0,-2.0))<3.0 and second_clue_found:
+  audio_manager.play_door()
   dialogue_label.text="فحصت باب المتجر. وجدت أثراً حديثاً للظرف وختم شركة نقل محلية. سُجلت الوجهة التالية في ملف القضية؛ نهاية الفصل الأول من النسخة التجريبية."
   _save_settings()
  else:
