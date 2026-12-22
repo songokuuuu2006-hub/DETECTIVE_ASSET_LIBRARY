@@ -51,11 +51,11 @@ const EXTRA_TEXTS := {
 }
 
 
-EXTRA_TEXTS["ar"].merge({"game_title":"DETECTIVE | الملف الأسود","case_status_complete":"حالة الملف: مكتمل","case_status_progress":"حالة الملف: قيد التحقيق","case_evidence":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","case_statement":"الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.","case_extra":"معلومة إضافية: الرقم على القصاصة يبدأ بـ 27."})
-EXTRA_TEXTS["fr"].merge({"game_title":"DETECTIVE | Le dossier noir","case_status_complete":"Dossier : terminé","case_status_progress":"Dossier : enquête en cours","case_evidence":"Indice : un papier avec un symbole bleu et un numéro incomplet.","case_statement":"Témoignage : un véhicule a quitté le magasin avec une trace d'autocollant bleu.","case_extra":"Information : le numéro sur le papier commence par 27."})
-EXTRA_TEXTS["en"].merge({"game_title":"DETECTIVE | The Black File","case_status_complete":"Case status: complete","case_status_progress":"Case status: investigation in progress","case_evidence":"Evidence: a slip with a blue symbol and an incomplete number.","case_statement":"Statement: a vehicle left near the shop with a blue sticker mark.","case_extra":"Additional detail: the number on the slip begins with 27."})
-EXTRA_TEXTS["it"].merge({"game_title":"DETECTIVE | Il dossier nero","case_status_complete":"Stato del caso: completato","case_status_progress":"Stato del caso: indagine in corso","case_evidence":"Prova: un foglio con un simbolo blu e un numero incompleto.","case_statement":"Testimonianza: un veicolo è partito vicino al negozio con un segno blu.","case_extra":"Dettaglio: il numero sul foglio inizia con 27."})
-EXTRA_TEXTS["es"].merge({"game_title":"DETECTIVE | El expediente negro","case_status_complete":"Estado del caso: completado","case_status_progress":"Estado del caso: investigación en curso","case_evidence":"Prueba: un papel con un símbolo azul y un número incompleto.","case_statement":"Declaración: un vehículo salió cerca de la tienda con una marca azul.","case_extra":"Detalle adicional: el número del papel empieza por 27."})
+EXTRA_TEXTS["ar"].merge({"splash_subtitle":"الملف الأسود","loading":"تهيئة المشهد...","game_title":"DETECTIVE | الملف الأسود","case_status_complete":"حالة الملف: مكتمل","case_status_progress":"حالة الملف: قيد التحقيق","case_evidence":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","case_statement":"الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.","case_extra":"معلومة إضافية: الرقم على القصاصة يبدأ بـ 27."})
+EXTRA_TEXTS["fr"].merge({"splash_subtitle":"Le dossier noir","loading":"Préparation de la scène...","game_title":"DETECTIVE | Le dossier noir","case_status_complete":"Dossier : terminé","case_status_progress":"Dossier : enquête en cours","case_evidence":"Indice : un papier avec un symbole bleu et un numéro incomplet.","case_statement":"Témoignage : un véhicule a quitté le magasin avec une trace d'autocollant bleu.","case_extra":"Information : le numéro sur le papier commence par 27."})
+EXTRA_TEXTS["en"].merge({"splash_subtitle":"The Black File","loading":"Preparing scene...","game_title":"DETECTIVE | The Black File","case_status_complete":"Case status: complete","case_status_progress":"Case status: investigation in progress","case_evidence":"Evidence: a slip with a blue symbol and an incomplete number.","case_statement":"Statement: a vehicle left near the shop with a blue sticker mark.","case_extra":"Additional detail: the number on the slip begins with 27."})
+EXTRA_TEXTS["it"].merge({"splash_subtitle":"Il dossier nero","loading":"Preparazione della scena...","game_title":"DETECTIVE | Il dossier nero","case_status_complete":"Stato del caso: completato","case_status_progress":"Stato del caso: indagine in corso","case_evidence":"Prova: un foglio con un simbolo blu e un numero incompleto.","case_statement":"Testimonianza: un veicolo è partito vicino al negozio con un segno blu.","case_extra":"Dettaglio: il numero sul foglio inizia con 27."})
+EXTRA_TEXTS["es"].merge({"splash_subtitle":"El expediente negro","loading":"Preparando la escena...","game_title":"DETECTIVE | El expediente negro","case_status_complete":"Estado del caso: completado","case_status_progress":"Estado del caso: investigación en curso","case_evidence":"Prueba: un papel con un símbolo azul y un número incompleto.","case_statement":"Declaración: un vehículo salió cerca de la tienda con una marca azul.","case_extra":"Detalle adicional: el número del papel empieza por 27."})
 
 func _process(delta: float) -> void:
  if game_started and is_instance_valid(player):
@@ -316,16 +316,16 @@ func _show_splash() -> void:
  brand.position=Vector2(0,116); brand.size=Vector2(520,42); brand.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  var game := _label(panel,"DETECTIVE",38,Color.WHITE)
  game.position=Vector2(0,166); game.size=Vector2(520,54); game.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var subtitle := _label(panel,"الملف الأسود",25,Color(0.82,0.66,0.34))
+ var subtitle := _label(panel,tr_text("splash_subtitle"),25,Color(0.82,0.66,0.34))
  subtitle.position=Vector2(0,220); subtitle.size=Vector2(520,44); subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  var progress := ProgressBar.new()
  progress.position=Vector2(65,286); progress.size=Vector2(390,18); progress.max_value=100
  panel.add_child(progress)
- var percent := _label(panel,"تهيئة المشهد...",15,Color.WHITE)
+ var percent := _label(panel,tr_text("loading"),15,Color.WHITE)
  percent.position=Vector2(0,310); percent.size=Vector2(520,28); percent.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  for value in range(101):
   progress.value=value
-  percent.text="تهيئة المشهد... %d%%"%value
+  percent.text=tr_text("loading")+" %d%%"%value
   await get_tree().create_timer(0.008).timeout
  panel.queue_free()
  _show_main_menu()
