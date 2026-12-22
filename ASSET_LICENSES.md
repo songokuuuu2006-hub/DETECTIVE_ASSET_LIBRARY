@@ -1,14 +1,12 @@
-# Asset license register
+# Asset and license register
 
-No third-party asset is considered approved until its exact source page, author, license, download date, and any attribution requirement are recorded here.
+| Asset / category | Source | License | Status |
+|---|---|---|---|
+| Procedural greybox geometry and scripts | Original project code | Original | Included |
+| Character models and rigs | Not selected | Pending review | Not included |
+| Character animations | Not selected | Pending review | Not included |
+| Moroccan buildings, props and materials | Not selected | Pending review | Not included |
+| Ambient street / footsteps / doors | Not selected | Pending review | Not included |
+| Music and voiced dialogue | Not selected | Pending review | Not included |
 
-| Asset / file | Source URL | Author | License | Attribution required | Approved |
-|---|---|---|---|---|---|
-| Procedural prototype geometry | Original project code | UMARUX project | Original | No | Yes |
-
-## Rules
-- Prefer CC0, MIT, or assets explicitly licensed for the intended use.
-- CC BY assets must retain required attribution.
-- Do not use CC BY-NC assets in a commercial release.
-- Do not redistribute assets whose license is unclear.
-- Do not copy models, textures, voices, logos, or music from existing games.
+Before adding any external file, record its exact page, author, license version, attribution requirement, and the asset filename. Prefer CC0 or another license compatible with distribution. Do not assume every file on an asset website has the same license.
