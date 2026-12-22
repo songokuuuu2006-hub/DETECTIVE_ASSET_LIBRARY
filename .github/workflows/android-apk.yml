@@ -54,11 +54,23 @@ jobs:
           EOF
           mkdir -p build
 
+      - name: Download licensed 3D game assets
+        shell: bash
+        run: |
+          mkdir -p assets/characters assets/vehicles
+          curl -fL --retry 3 "https://models.vinish.dev/people/business-man.glb" -o assets/characters/business-man.glb
+          curl -fL --retry 3 "https://models.vinish.dev/people/business-woman.glb" -o assets/characters/business-woman.glb
+          curl -fL --retry 3 "https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922" -o assets/vehicles/realistic-modern-car.glb
+          test -s assets/characters/business-man.glb
+          test -s assets/characters/business-woman.glb
+          test -s assets/vehicles/realistic-modern-car.glb
+
       - name: Import project and verify scripts
         run: godot --headless --editor --path . --import --quit
 
       - name: Install Android build template into project
-        run: godot --headless --editor --path . --install-android-build-template
+        shell: bash
+        run: timeout 180s godot --headless --editor --path . --install-android-build-template --quit
 
       - name: Export debug APK
         run: godot --headless --path . --export-debug "Android" build/DETECTIVE-Black-File-debug.apk
