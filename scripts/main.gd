@@ -169,8 +169,8 @@ func _build_world() -> void:
  _make_street_lamp(Vector3(7.2,0,-23))
  _make_palm(Vector3(7.0,0,-5))
  _make_palm(Vector3(-7.0,0,-30))
- _add_road_safety_and_signage()
  _setup_shop_entries()
+ _add_road_safety_and_signage()
  _build_shop_interior()
  _choose_weather(true)
  _spawn_traffic()
@@ -277,15 +277,12 @@ func _add_road_safety_and_signage() -> void:
   sign_text.position=Vector3(side*5.8,2.38,7.11)
   add_child(sign_text)
  # Moroccan-style small business signs with randomized local names.
- var shop_names=["بقال كمال","حلاق سعيد","حمام النخيل","مخبزة الأمل","متجر الياسمين","مقهى الأطلس","صيدلية الشفاء","خياطة فاطمة","جزارة الحي","مسجد النور"]
- var rng:=RandomNumberGenerator.new()
- rng.randomize()
  for i in range(10):
   var side:= -1.0 if i%2==0 else 1.0
   var building_index:=int(i/2)
   var building_z:=-25.0+float(building_index)*12.0+(5.0 if side>0 else 0.0)
   var sign:=Label3D.new()
-  sign.text=shop_names[rng.randi_range(0,shop_names.size()-1)]
+  sign.text=str(shop_entries[i]["name"])
   sign.font_size=34
   sign.pixel_size=0.012
   sign.modulate=Color(1.0,0.92,0.72)
@@ -697,6 +694,9 @@ func _interact() -> void:
 func _setup_shop_entries() -> void:
  shop_entries.clear()
  var names=["بقال كمال","حلاق سعيد","حمام النخيل","مخبزة الأمل","متجر الياسمين","مقهى الأطلس","صيدلية الشفاء","خياطة فاطمة","جزارة الحي","مكتبة المعرفة"]
+ var rng:=RandomNumberGenerator.new()
+ rng.randomize()
+ names.shuffle()
  for i in range(5):
   var left_center=-25.0+float(i)*12.0
   var right_center=left_center+5.0
