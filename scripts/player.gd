@@ -10,7 +10,7 @@ var right_leg: MeshInstance3D
 var left_arm: MeshInstance3D
 var right_arm: MeshInstance3D
 var gait_time := 0.0
-var driving_vehicle: CharacterBody3D
+var driving_vehicle
 
 func _ready() -> void:
  var collision := CollisionShape3D.new()
