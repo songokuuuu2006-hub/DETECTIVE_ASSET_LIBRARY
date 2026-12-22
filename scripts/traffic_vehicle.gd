@@ -9,6 +9,8 @@ var body_color := Color(0.75,0.12,0.08)
 var vehicle_label := "Car"
 var signal_open_direction := -1.0
 var signal_yellow := false
+var imported_vehicle := false
+var rotating_wheels: Array[MeshInstance3D] = []
 
 func configure(kind: String, color: Color, lane_direction: float, start_speed: float) -> void:
  vehicle_type=kind
@@ -32,6 +34,30 @@ func _build_vehicle() -> void:
  chassis.shape=shape
  chassis.position.y=dims.y*0.5+0.25
  add_child(chassis)
+ if vehicle_type=="car" or vehicle_type=="taxi":
+  imported_vehicle=_add_realistic_car()
+ if not imported_vehicle:
+  _build_procedural_vehicle(dims)
+
+func _add_realistic_car() -> bool:
+ const asset_path := "res://assets/vehicles/realistic-modern-car.glb"
+ if not ResourceLoader.exists(asset_path):
+  return false
+ var packed := load(asset_path) as PackedScene
+ if packed==null:
+  return false
+ var model := packed.instantiate() as Node3D
+ if model==null:
+  return false
+ model.name="RealisticCarBody"
+ model.scale=Vector3.ONE*2.0
+ model.position.y=0.25
+ if direction<0.0:
+  model.rotation.y=PI
+ add_child(model)
+ return true
+
+func _build_procedural_vehicle(dims: Vector3) -> void:
  _box("Chassis",Vector3(0,dims.y*0.5+0.25,0),dims,body_color)
  if vehicle_type=="truck":
   _box("Cab",Vector3(0,1.75,1.35),Vector3(1.85,1.1,1.5),Color(0.82,0.82,0.76))
@@ -57,6 +83,7 @@ func _build_vehicle() -> void:
    wheel.position=Vector3(side*(dims.x*0.5+0.04),0.34,z*(dims.z*0.5-0.45))
    wheel.material_override=_mat(Color(0.035,0.035,0.04))
    add_child(wheel)
+   rotating_wheels.append(wheel)
 
 func _box(label: String,pos: Vector3,dims: Vector3,color: Color) -> void:
  var mesh_node:=MeshInstance3D.new()
@@ -93,3 +120,5 @@ func _physics_process(delta: float) -> void:
    global_position.z+=direction*cruise_speed*delta
   if global_position.z < -36.0: global_position.z=36.0
   if global_position.z > 36.0: global_position.z=-36.0
+ for wheel in rotating_wheels:
+  wheel.rotate_object_local(Vector3.RIGHT, speed*delta/0.34)
