@@ -30,7 +30,7 @@ var choice_root: Control
 var step_timer := 0.0
 var last_step_position := Vector3.ZERO
 var chapter_one_complete := false
-var traffic_vehicles: Array[CharacterBody3D] = []
+var traffic_vehicles: Array = []
 var driving := false
 var vehicle_hint_label: Label
 var clock_label: Label
@@ -188,7 +188,7 @@ func _spawn_traffic() -> void:
  var kinds=["car","taxi","truck","motorcycle","car","taxi","truck"]
  var colors=[Color(0.72,0.10,0.08),Color(0.88,0.76,0.18),Color(0.12,0.32,0.68),Color(0.08,0.08,0.08),Color(0.72,0.72,0.68),Color(0.82,0.74,0.14),Color(0.76,0.78,0.80)]
  for i in range(kinds.size()):
-  var vehicle:CharacterBody3D=TrafficVehicleScript.new()
+  var vehicle=TrafficVehicleScript.new()
   vehicle.configure(kinds[i],colors[i],-1.0 if i%2==0 else 1.0,3.0+float(i%3)*1.2)
   vehicle.position=Vector3(-2.7 if i%2==0 else 2.7,0,-30.0+float(i)*9.0)
   add_child(vehicle)
