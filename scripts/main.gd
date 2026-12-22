@@ -42,6 +42,14 @@ const TEXTS := {
  "es":{"start":"Iniciar investigación","settings":"Ajustes","language":"Idioma","quality":"Calidad gráfica","fps":"Fotogramas","low":"Baja","medium":"Media","high":"Alta","back":"Volver","intro":"Yassine El Merini ha desaparecido. Explora la calle y encuentra la caja sospechosa.","interact":"Interactuar","evidence":"¡Primera pista recogida!","witness":"Testigo: un coche salió cerca de la tienda. Tenía una marca azul en la puerta.","too_far":"Acércate a la caja o al testigo.","found":"Pista: un papel con un símbolo azul y un número incompleto.","gender":"Personaje","male":"Detective","female":"Detective","sound":"Sonido","on":"Activado","off":"Desactivado","controls":"Movimiento a la izquierda • interacción a la derecha","run":"Correr","case":"Expediente","objective_find":"Objetivo: encuentra la pista cerca de la tienda.","objective_witness":"Objetivo: interroga al testigo junto al callejón.","objective_done":"Investigación inicial completada: pista y testimonio guardados."}
 }
 
+const EXTRA_TEXTS := {
+ "ar":{"vehicle_enter":"ركوب / نزول","vehicle_exited":"نزلت من المركبة","vehicle_near":"اقترب من مركبة أولاً","vehicle_driving":"أنت تقود الآن • استعمل أزرار الاتجاه","vehicle_exit_hint":"اضغط ركوب / نزول للخروج من المركبة","map_title":"الخريطة • النقطة الحمراء وجهتك","witness_prompt":"الشاهد متردد. اختر سؤالاً محدداً:","ask_car":"1 • اسأله عن السيارة","ask_time":"2 • اسأله عن وقت المغادرة","show_evidence":"3 • اعرض عليه الدليل","car_answer":"الشاهد: كانت سيارة توصيل بيضاء وعلى بابها أثر ملصق أزرق. لم أرَ رقم اللوحة كاملاً.","time_answer":"الشاهد: غادرت السيارة بعد إغلاق المتجر بقليل. كان السائق يحمل ظرفاً بنياً.","evidence_answer":"الشاهد: رأيت الرمز على ظرف عند باب المتجر. الرقم 27-04 على الإيصال. افحص باب المتجر.","no_evidence":"لا تملك دليلاً بعد. اتبع العلامة الحمراء.","ask_first":"اسألني أولاً عن السيارة أو وقت مغادرتها.","door_result":"فحصت باب المتجر. وجدت أثراً للظرف وختم شركة نقل محلية. تم توثيق الأدلة وإغلاق المعاينة الأولى.","empty_case":"ملف القضية فارغ حالياً.","objective_final":"اكتملت المعاينة الأولى. تم حفظ ملف القضية.","objective_door":"الهدف: افحص باب المتجر عند النقطة الحمراء.","objective_witness":"الهدف: استجوب الشاهد عند الزقاق (النقطة الحمراء).","objective_crate":"الهدف: توجه إلى الصندوق قرب المتجر (النقطة الحمراء).","map_player":"أنت","map_target":"الوجهة"},
+ "fr":{"vehicle_enter":"Monter / Descendre","vehicle_exited":"Vous êtes descendu du véhicule","vehicle_near":"Approchez-vous d'un véhicule","vehicle_driving":"Vous conduisez • utilisez les flèches","vehicle_exit_hint":"Appuyez sur Monter / Descendre pour sortir","map_title":"Carte • le point rouge indique l'objectif","witness_prompt":"Le témoin hésite. Choisissez une question :","ask_car":"1 • Questionner sur la voiture","ask_time":"2 • Questionner sur l'heure","show_evidence":"3 • Montrer l'indice","car_answer":"Témoin : une camionnette blanche avec la trace d'un autocollant bleu. Je n'ai pas vu toute la plaque.","time_answer":"Témoin : le véhicule est parti peu après la fermeture. Le conducteur portait une enveloppe brune.","evidence_answer":"Témoin : j'ai vu ce symbole sur une enveloppe près de la porte. Le reçu porte le numéro 27-04. Examinez la porte.","no_evidence":"Vous n'avez pas encore d'indice. Suivez le point rouge.","ask_first":"Interrogez-moi d'abord sur la voiture ou l'heure de départ.","door_result":"La porte du magasin porte une trace récente d'enveloppe et un cachet d'une société de transport. Première inspection enregistrée.","empty_case":"Le dossier est encore vide.","objective_final":"Première inspection terminée. Dossier sauvegardé.","objective_door":"Objectif : examinez la porte du magasin au point rouge.","objective_witness":"Objectif : interrogez le témoin dans la ruelle (point rouge).","objective_crate":"Objectif : rejoignez la caisse près du magasin (point rouge).","map_player":"Vous","map_target":"Objectif"},
+ "en":{"vehicle_enter":"Enter / Exit Vehicle","vehicle_exited":"You left the vehicle","vehicle_near":"Move closer to a vehicle first","vehicle_driving":"Driving • use the direction controls","vehicle_exit_hint":"Press Enter / Exit Vehicle to get out","map_title":"Map • red marker is your objective","witness_prompt":"The witness is hesitant. Choose a specific question:","ask_car":"1 • Ask about the vehicle","ask_time":"2 • Ask about departure time","show_evidence":"3 • Show the clue","car_answer":"Witness: a white delivery van with a blue sticker outline on its door. I could not read the full plate.","time_answer":"Witness: it left shortly after the shop closed. The driver carried a brown envelope.","evidence_answer":"Witness: I saw this symbol on an envelope by the shop door. The receipt showed 27-04. Examine the door.","no_evidence":"You have no clue to show yet. Follow the red marker.","ask_first":"Ask me about the vehicle or departure time first.","door_result":"The shop door has a fresh envelope trace and a local transport-company stamp. First inspection recorded.","empty_case":"The case file is empty for now.","objective_final":"First inspection complete. Case file saved.","objective_door":"Objective: inspect the shop door at the red marker.","objective_witness":"Objective: question the witness in the alley (red marker).","objective_crate":"Objective: reach the crate by the shop (red marker).","map_player":"You","map_target":"Objective"},
+ "it":{"vehicle_enter":"Sali / Scendi","vehicle_exited":"Sei sceso dal veicolo","vehicle_near":"Avvicinati prima a un veicolo","vehicle_driving":"Stai guidando • usa i comandi direzionali","vehicle_exit_hint":"Premi Sali / Scendi per uscire","map_title":"Mappa • il punto rosso indica l'obiettivo","witness_prompt":"Il testimone è esitante. Scegli una domanda:","ask_car":"1 • Chiedi dell'auto","ask_time":"2 • Chiedi dell'orario","show_evidence":"3 • Mostra l'indizio","car_answer":"Testimone: un furgone bianco con il segno di un adesivo blu sulla portiera. Non ho letto tutta la targa.","time_answer":"Testimone: è partito poco dopo la chiusura. Il conducente aveva una busta marrone.","evidence_answer":"Testimone: ho visto il simbolo su una busta vicino alla porta. La ricevuta riportava 27-04. Esamina la porta.","no_evidence":"Non hai ancora indizi. Segui il punto rosso.","ask_first":"Chiedimi prima dell'auto o dell'orario di partenza.","door_result":"Sulla porta del negozio c'è una traccia recente di busta e un timbro di una società di trasporti. Prima ispezione registrata.","empty_case":"Il fascicolo è ancora vuoto.","objective_final":"Prima ispezione completata. Fascicolo salvato.","objective_door":"Obiettivo: esamina la porta del negozio al punto rosso.","objective_witness":"Obiettivo: interroga il testimone nel vicolo (punto rosso).","objective_crate":"Obiettivo: raggiungi la cassa vicino al negozio (punto rosso).","map_player":"Tu","map_target":"Obiettivo"},
+ "es":{"vehicle_enter":"Subir / Bajar","vehicle_exited":"Has bajado del vehículo","vehicle_near":"Acércate primero a un vehículo","vehicle_driving":"Conduciendo • usa los controles direccionales","vehicle_exit_hint":"Pulsa Subir / Bajar para salir","map_title":"Mapa • el punto rojo marca tu objetivo","witness_prompt":"El testigo duda. Elige una pregunta concreta:","ask_car":"1 • Preguntar por el vehículo","ask_time":"2 • Preguntar por la hora de salida","show_evidence":"3 • Mostrar la pista","car_answer":"Testigo: una furgoneta blanca con la marca de una pegatina azul en la puerta. No vi la matrícula completa.","time_answer":"Testigo: salió poco después del cierre. El conductor llevaba un sobre marrón.","evidence_answer":"Testigo: vi ese símbolo en un sobre junto a la puerta. El recibo tenía el número 27-04. Examina la puerta.","no_evidence":"Aún no tienes una pista. Sigue el punto rojo.","ask_first":"Pregúntame primero por el vehículo o la hora de salida.","door_result":"La puerta de la tienda tiene una marca reciente de sobre y un sello de una empresa local de transporte. Primera inspección registrada.","empty_case":"El expediente está vacío por ahora.","objective_final":"Primera inspección completada. Expediente guardado.","objective_door":"Objetivo: examina la puerta de la tienda en el punto rojo.","objective_witness":"Objetivo: interroga al testigo en el callejón (punto rojo).","objective_crate":"Objetivo: llega a la caja junto a la tienda (punto rojo).","map_player":"Tú","map_target":"Objetivo"}
+}
+
 func _process(delta: float) -> void:
  if game_started and is_instance_valid(player):
   if driving and is_instance_valid(player.driving_vehicle):\n   player.global_position=player.driving_vehicle.global_position+Vector3(0,0.2,0)\n  if is_instance_valid(mini_map):
@@ -131,7 +139,8 @@ func _build_world() -> void:
  _make_street_lamp(Vector3(7.2,0,-23))
  _make_palm(Vector3(7.0,0,-5))
  _make_palm(Vector3(-7.0,0,-30))
- _spawn_traffic()\n player = CharacterBody3D.new()
+ _spawn_traffic()
+ player = CharacterBody3D.new()
  player.name = "Player"
  player.set_script(PlayerScript)
  player.set_meta("character_type",character_type)
@@ -386,13 +395,18 @@ func _start_game() -> void:
  _add_hold_button(hud_root,"◀",Vector2(0,-112),Vector2(62,58),"move_left")
  _add_hold_button(hud_root,"▶",Vector2(56,-112),Vector2(62,58),"move_right")
  _add_hold_button(hud_root,tr_text("run"),Vector2(-190,-70),Vector2(100,52),"run_action",true)
- _add_button(hud_root,tr_text("interact"),Vector2(-190,-132),Vector2(150,52),_interact,true)\n _add_button(hud_root,tr_text("vehicle_enter"),Vector2(-190,-194),Vector2(150,48),_toggle_vehicle,true)\n _add_hold_button(hud_root,"▲",Vector2(-355,-174),Vector2(62,58),"vehicle_accel",true)\n _add_hold_button(hud_root,"▼",Vector2(-355,-110),Vector2(62,52),"vehicle_brake",true)\n _add_hold_button(hud_root,"◀",Vector2(-420,-140),Vector2(62,58),"vehicle_left",true)\n _add_hold_button(hud_root,"▶",Vector2(-290,-140),Vector2(62,58),"vehicle_right",true)
+ _add_button(hud_root,tr_text("interact"),Vector2(-190,-132),Vector2(150,52),_interact,true)
+ _add_button(hud_root,tr_text("vehicle_enter"),Vector2(-190,-194),Vector2(150,48),_toggle_vehicle,true)
+ _add_hold_button(hud_root,"▲",Vector2(-355,-174),Vector2(62,58),"vehicle_accel",true)
+ _add_hold_button(hud_root,"▼",Vector2(-355,-110),Vector2(62,52),"vehicle_brake",true)
+ _add_hold_button(hud_root,"◀",Vector2(-420,-140),Vector2(62,58),"vehicle_left",true)
+ _add_hold_button(hud_root,"▶",Vector2(-290,-140),Vector2(62,58),"vehicle_right",true)
  mini_map=Control.new()
  mini_map.set_script(MiniMapScript)
  mini_map.position=Vector2(1010,105)
  mini_map.size=Vector2(220,170)
  hud_root.add_child(mini_map)
- var map_title=_label(hud_root,"الخريطة • النقطة الحمراء هي وجهتك",14,Color(0.95,0.82,0.48))
+ var map_title=_label(hud_root,tr_text("map_title"),14,Color(0.95,0.82,0.48))
  map_title.position=Vector2(970,72); map_title.size=Vector2(285,28)
  last_step_position=player.global_position
 
@@ -433,7 +447,7 @@ func _interact() -> void:
  elif player.global_position.distance_to(Vector3(-7.5,0,-2.0))<3.0 and second_clue_found:
   audio_manager.play_door()
   chapter_one_complete=true
-  dialogue_label.text="فحصت باب المتجر. وجدت أثراً حديثاً للظرف وختم شركة نقل محلية. تم توثيق الأدلة وإغلاق المعاينة الأولى؛ ستقودنا شركة النقل إلى المرحلة التالية."
+  dialogue_label.text=tr_text("door_result")
   _save_settings()
   _refresh_objective()
  else:
@@ -445,11 +459,11 @@ func _show_witness_choices() -> void:
  choice_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  hud_root.add_child(choice_root)
  var panel=_panel(choice_root,Vector2(0.5,0.82),Vector2(0.58,0.25))
- var prompt=_label(panel,"الشاهد متردد. اختر سؤالاً محدداً:",17,Color.WHITE)
+ var prompt=_label(panel,tr_text("witness_prompt"),17,Color.WHITE)
  prompt.position=Vector2(12,8); prompt.size=Vector2(650,34)
- _add_button(panel,"1 • اسأله عن السيارة",Vector2(22,55),Vector2(205,48),_ask_about_car)
- _add_button(panel,"2 • اسأله عن وقت المغادرة",Vector2(242,55),Vector2(205,48),_ask_about_time)
- _add_button(panel,"3 • اعرض عليه الدليل",Vector2(462,55),Vector2(190,48),_show_evidence_to_witness)
+ _add_button(panel,tr_text("ask_car"),Vector2(22,55),Vector2(205,48),_ask_about_car)
+ _add_button(panel,tr_text("ask_time"),Vector2(242,55),Vector2(205,48),_ask_about_time)
+ _add_button(panel,tr_text("show_evidence"),Vector2(462,55),Vector2(190,48),_show_evidence_to_witness)
 
 func _close_choices() -> void:
  if is_instance_valid(choice_root): choice_root.queue_free()
@@ -458,7 +472,7 @@ func _close_choices() -> void:
 func _ask_about_car() -> void:
  witness_questioned=true
  witness_car_info=true
- dialogue_label.text="الشاهد: كانت سيارة توصيل بيضاء، وعلى بابها مستطيل أزرق مكان ملصق نُزع حديثاً. لم أرَ رقم اللوحة كاملاً."
+ dialogue_label.text=tr_text("car_answer")
  _close_choices()
  _save_settings()
  _refresh_objective()
@@ -466,7 +480,7 @@ func _ask_about_car() -> void:
 func _ask_about_time() -> void:
  witness_questioned=true
  witness_time_info=true
- dialogue_label.text="الشاهد: غادرت السيارة بعد إغلاق المتجر بقليل. كان السائق يحمل ظرفاً بنياً."
+ dialogue_label.text=tr_text("time_answer")
  _close_choices()
  _save_settings()
  _refresh_objective()
@@ -474,25 +488,25 @@ func _ask_about_time() -> void:
 func _show_evidence_to_witness() -> void:
  _close_choices()
  if not evidence_collected:
-  dialogue_label.text="لا تملك دليلاً تعرضه بعد. اتبع العلامة الحمراء على الخريطة."
+  dialogue_label.text=tr_text("no_evidence")
  elif witness_car_info or witness_time_info:
   second_clue_found=true
   waypoint=Vector3(-7.5,0,-2.0)
-  dialogue_label.text="الشاهد: رأيت الرمز على ظرف عند باب المتجر. الرقم 27-04 على الإيصال. الوجهة التالية: افحص باب المتجر عند العلامة الحمراء."
+  dialogue_label.text=tr_text("evidence_answer")
   _save_settings()
   _refresh_objective()
  else:
-  dialogue_label.text="الشاهد: اسألني أولاً عن السيارة أو وقت مغادرتها."
+  dialogue_label.text=tr_text("ask_first")
 
 
 func _objective_text() -> String:
  if chapter_one_complete:
-  return "اكتملت المعاينة الأولى. تم حفظ ملف القضية."
+  return tr_text("objective_final")
  if second_clue_found:
-  return "الهدف: افحص باب المتجر عند النقطة الحمراء على الخريطة."
+  return tr_text("objective_door")
  if evidence_collected:
-  return "الهدف: استجوب الشاهد عند الزقاق (النقطة الحمراء)."
- return "الهدف: توجه إلى الصندوق قرب المتجر (النقطة الحمراء)."
+  return tr_text("objective_witness")
+ return tr_text("objective_crate")
 
 func _refresh_objective() -> void:
  if is_instance_valid(objective_label):
@@ -502,7 +516,7 @@ func _show_case_file() -> void:
  if not is_instance_valid(dialogue_label):
   return
  if not evidence_collected and not witness_questioned:
-  dialogue_label.text="ملف القضية فارغ حالياً."
+  dialogue_label.text=tr_text("empty_case")
   return
  var lines := ["حالة الملف: "+("مكتمل" if second_clue_found else "قيد التحقيق")]
  if evidence_collected:
@@ -560,4 +574,4 @@ func _add_hold_button(parent: Control,value: String,pos: Vector2,size: Vector2,a
  parent.add_child(button)
 
 func tr_text(key: String) -> String:
- return str(TEXTS.get(current_language,TEXTS["ar"]).get(key,key))
+ return str(TEXTS.get(current_language,TEXTS["ar"]).get(key,EXTRA_TEXTS.get(current_language,EXTRA_TEXTS["ar"]).get(key,TEXTS["ar"].get(key,key))))
