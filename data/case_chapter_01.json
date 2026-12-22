@@ -1,0 +1,71 @@
+{
+  "case_id": "UMX-001",
+  "title": "اختفاء ياسين المريني",
+  "title_en": "The Disappearance of Yassine El Merini",
+  "chapter": 1,
+  "setting": {
+    "country": "Morocco",
+    "city": "مدينة مغربية خيالية",
+    "district": "حي النخيل",
+    "time": "08:15"
+  },
+  "missing_person": {
+    "name": "ياسين المريني",
+    "age": 42,
+    "occupation": "رجل أعمال",
+    "last_seen": "قرب متجر الحي",
+    "description": "رجل أعمال اختفى في ظروف غامضة بعد مغادرته اجتماعاً صباحياً."
+  },
+  "objectives": [
+    {
+      "id": "find_crate",
+      "order": 1,
+      "title": "العثور على الصندوق",
+      "description": "افحص الصندوق المشبوه قرب المتجر.",
+      "evidence": "قصاصة برمز أزرق ورقم غير مكتمل."
+    },
+    {
+      "id": "question_witness",
+      "order": 2,
+      "title": "استجواب الشاهد",
+      "description": "اسأل الشاهد عن السيارة ووقت المغادرة.",
+      "evidence": "سيارة توصيل بيضاء، أثر ملصق أزرق، ظرف بني."
+    },
+    {
+      "id": "inspect_door",
+      "order": 3,
+      "title": "فحص باب المتجر",
+      "description": "تحقق من الختم وآثار الظرف قرب الباب.",
+      "evidence": "ختم شركة نقل ورقم إيصال 27-04."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-001",
+      "name": "قصاصة ورقية",
+      "detail": "رمز أزرق ورقم يبدأ بـ 27.",
+      "location": "قرب المتجر",
+      "status": "discoverable"
+    },
+    {
+      "id": "EV-002",
+      "name": "إفادة الشاهد",
+      "detail": "سيارة بيضاء غادرت بعد إغلاق المتجر بقليل.",
+      "location": "الزقاق",
+      "status": "conditional"
+    },
+    {
+      "id": "EV-003",
+      "name": "ختم شركة نقل",
+      "detail": "ختم ورقم إيصال 27-04.",
+      "location": "باب المتجر",
+      "status": "conditional"
+    }
+  ],
+  "suspect_vehicle": {
+    "type": "سيارة توصيل بيضاء",
+    "distinctive_mark": "أثر ملصق أزرق على الباب",
+    "plate": "غير مكتملة"
+  },
+  "continuity_note": "القضية خيالية بالكامل، وأسماء الشخصيات والأحداث لا تشير إلى أشخاص حقيقيين."
+}
