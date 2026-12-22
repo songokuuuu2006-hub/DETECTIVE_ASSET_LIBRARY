@@ -184,6 +184,10 @@ func _build_world() -> void:
  for i in range(4):
   var civilian := _make_person(Vector3(-3.0+float(i)*2.0,0,-8.0-float(i)*5.0),i)
   add_child(civilian)
+ var sidewalk_crowd=[Vector3(-5.4,0,-22),Vector3(5.4,0,-18),Vector3(-5.4,0,-5),Vector3(5.4,0,2),Vector3(-5.4,0,17),Vector3(5.4,0,22)]
+ for i in range(sidewalk_crowd.size()):
+  var pedestrian:=_make_person(sidewalk_crowd[i],i+4)
+  add_child(pedestrian)
  var camera := Camera3D.new()
  camera.name = "Camera3D"
  camera.position = Vector3(0,4.0,7.0)
@@ -444,8 +448,8 @@ func _make_person(pos: Vector3,index: int) -> Node3D:
  var person := Node3D.new()
  person.name = "Civilian_%02d"%index
  person.position = pos
- var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index])
- var clothes := _material([Color(0.16,0.22,0.30),Color(0.42,0.19,0.13),Color(0.20,0.30,0.22),Color(0.40,0.34,0.25)][index])
+ var skin := _material([Color(0.48,0.29,0.20),Color(0.63,0.42,0.30),Color(0.54,0.34,0.24),Color(0.67,0.47,0.34)][index%4])
+ var clothes := _material([Color(0.16,0.22,0.30),Color(0.42,0.19,0.13),Color(0.20,0.30,0.22),Color(0.40,0.34,0.25)][index%4])
  _add_ellipsoid(person,"Torso",Vector3(0,1.12,0),Vector3(0.48,0.68,0.27),clothes)
  _add_ellipsoid(person,"Head",Vector3(0,2.02,0),Vector3(0.23,0.30,0.22),skin)
  _add_ellipsoid(person,"Hair",Vector3(0,2.25,-0.025),Vector3(0.24,0.13,0.23),_material(Color(0.10,0.075,0.055)))
