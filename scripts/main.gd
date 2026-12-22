@@ -98,6 +98,7 @@ func _build_world() -> void:
  player = CharacterBody3D.new()
  player.name = "Player"
  player.set_script(PlayerScript)
+ player.set_meta("character_type",character_type)
  player.position = Vector3(0,1.1,12)
  add_child(player)
  for i in range(4):
