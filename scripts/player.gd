@@ -42,6 +42,7 @@ func _load_realistic_character() -> bool:
  if model == null:
   return false
  model.name="RealisticDetectiveModel"
+ model.scale=Vector3(0.90,0.90,0.90)
  model.rotation.y=PI
  body_visual.add_child(model)
  var players := model.find_children("*","AnimationPlayer",true,false)
