@@ -52,6 +52,7 @@ var shop_return_position := Vector3.ZERO
 var active_shop_name := ""
 var shop_interior_sign: Label3D
 var character_catalog: Dictionary = {}
+var case_database: Dictionary = {}
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة.","splash_subtitle":"الملف الأسود","loading":"تهيئة المشهد...","game_title":"DETECTIVE | الملف الأسود","case_status_complete":"حالة الملف: مكتمل","case_status_progress":"حالة الملف: قيد التحقيق","case_evidence":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","case_statement":"الإفادة: سيارة غادرت قرب المتجر وعليها أثر ملصق أزرق.","case_extra":"معلومة إضافية: الرقم على القصاصة يبدأ بـ 27."},
@@ -98,6 +99,7 @@ func _process(delta: float) -> void:
 func _ready() -> void:
  _load_settings()
  _load_character_database()
+ _load_case_database()
  AudioServer.set_bus_mute(0,not audio_enabled)
  audio_manager = AudioManagerScript.new()
  add_child(audio_manager)
@@ -454,6 +456,32 @@ func _load_character_database() -> void:
  var parsed = JSON.parse_string(file.get_as_text())
  if parsed is Dictionary:
   character_catalog = parsed
+
+func _load_case_database() -> void:
+ var file := FileAccess.open("res://data/case_chapter_01.json",FileAccess.READ)
+ if file == null:
+  push_warning("Chapter 1 case data is missing; built-in story text will be used.")
+  return
+ var parsed = JSON.parse_string(file.get_as_text())
+ if parsed is Dictionary:
+  case_database = parsed
+
+func _talk_to_nearest_civilian() -> bool:
+ var nearest: Node3D = null
+ var nearest_distance := 2.8
+ for candidate in get_children():
+  if candidate is Node3D and candidate.has_meta("dialogue_ar"):
+   var distance := player.global_position.distance_to(candidate.global_position)
+   if distance < nearest_distance:
+    nearest = candidate
+    nearest_distance = distance
+ if nearest == null:
+  return false
+ var person_name := str(nearest.get_meta("character_name","شخص من الحي"))
+ var person_role := str(nearest.get_meta("character_role","مدني"))
+ var line := str(nearest.get_meta("dialogue_ar","ما عنديش معلومات إضافية."))
+ dialogue_label.text = person_name+" • "+person_role+"\n"+line
+ return true
 
 func _civilian_profile(index: int) -> Dictionary:
  var people: Array = character_catalog.get("civilians",[])
@@ -822,7 +850,7 @@ func _interact() -> void:
   _save_settings()
   _refresh_objective()
  else:
-  if not _try_enter_shop():
+  if not _talk_to_nearest_civilian() and not _try_enter_shop():
    dialogue_label.text=tr_text("too_far")
 
 func _setup_shop_entries() -> void:
