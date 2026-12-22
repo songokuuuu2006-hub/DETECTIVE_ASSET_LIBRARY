@@ -617,6 +617,13 @@ func _start_game() -> void:
  controls.position=Vector2(24,92); controls.size=Vector2(550,32)
  objective_label = _label(hud_root,_objective_text(),18,Color(0.95,0.82,0.48))
  objective_label.position=Vector2(820,22); objective_label.size=Vector2(420,64); objective_label.autowrap_mode=TextServer.AUTOWRAP_WORD
+ clock_label=_label(hud_root,"08:15",18,Color.WHITE)
+ clock_label.position=Vector2(820,112); clock_label.size=Vector2(140,28)
+ weather_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))
+ weather_label.position=Vector2(820,142); weather_label.size=Vector2(160,26)
+ vehicle_hint_label=_label(hud_root,"",15,Color(0.95,0.82,0.48))
+ vehicle_hint_label.position=Vector2(420,630); vehicle_hint_label.size=Vector2(430,34)
+ _refresh_clock_labels()
  _add_button(hud_root,tr_text("case"),Vector2(24,-70),Vector2(150,48),_show_case_file,true)
  _add_hold_button(hud_root,"▲",Vector2(28,-174),Vector2(62,58),"move_forward")
  _add_hold_button(hud_root,"▼",Vector2(28,-54),Vector2(62,52),"move_back")
