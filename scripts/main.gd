@@ -44,6 +44,11 @@ var current_weather := "sunny"
 var traffic_signal_lights: Array[MeshInstance3D] = []
 var traffic_open_direction := -1.0
 var weather_particles: GPUParticles3D
+var shop_entries: Array = []
+var inside_shop := false
+var shop_return_position := Vector3.ZERO
+var active_shop_name := ""
+var shop_interior_sign: Label3D
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -165,6 +170,8 @@ func _build_world() -> void:
  _make_palm(Vector3(7.0,0,-5))
  _make_palm(Vector3(-7.0,0,-30))
  _add_road_safety_and_signage()
+ _setup_shop_entries()
+ _build_shop_interior()
  _choose_weather(true)
  _spawn_traffic()
  player = CharacterBody3D.new()
@@ -650,6 +657,11 @@ func _toggle_vehicle() -> void:
 
 func _interact() -> void:
  if not is_instance_valid(player): return
+ if inside_shop:
+  inside_shop=false
+  player.global_position=shop_return_position
+  dialogue_label.text=_shop_text("exit")+" "+active_shop_name
+  return
  if player.global_position.distance_to(Vector3(-3,0,-5))<3.0:
   if not evidence_collected:
    evidence_collected=true
@@ -668,7 +680,60 @@ func _interact() -> void:
   _save_settings()
   _refresh_objective()
  else:
-  dialogue_label.text=tr_text("too_far")
+  if not _try_enter_shop():
+   dialogue_label.text=tr_text("too_far")
+
+func _setup_shop_entries() -> void:
+ shop_entries.clear()
+ var names=["بقال كمال","حلاق سعيد","حمام النخيل","مخبزة الأمل","متجر الياسمين","مقهى الأطلس","صيدلية الشفاء","خياطة فاطمة","جزارة الحي","مكتبة المعرفة"]
+ for i in range(5):
+  var left_center=-25.0+float(i)*12.0
+  var right_center=left_center+5.0
+  shop_entries.append({"name":names[i],"position":Vector3(-5.85,0,left_center-4.35)})
+  shop_entries.append({"name":names[i+5],"position":Vector3(5.85,0,right_center-4.35)})
+
+func _build_shop_interior() -> void:
+ var origin:=Vector3(80,0,0)
+ _make_box("ShopInteriorFloor",origin+Vector3(0,-0.12,0),Vector3(10,0.24,12),Color(0.48,0.40,0.30))
+ _make_box("ShopInteriorBackWall",origin+Vector3(0,2.0,-5.9),Vector3(10,4,0.2),Color(0.78,0.69,0.55))
+ _make_box("ShopInteriorLeftWall",origin+Vector3(-4.9,2.0,0),Vector3(0.2,4,12),Color(0.78,0.69,0.55))
+ _make_box("ShopInteriorRightWall",origin+Vector3(4.9,2.0,0),Vector3(0.2,4,12),Color(0.78,0.69,0.55))
+ _make_box("ShopFrontLeft",origin+Vector3(-3.8,2.0,5.9),Vector3(2.4,4,0.2),Color(0.78,0.69,0.55))
+ _make_box("ShopFrontRight",origin+Vector3(3.8,2.0,5.9),Vector3(2.4,4,0.2),Color(0.78,0.69,0.55))
+ _make_box("ShopCounter",origin+Vector3(0,0.65,-2.0),Vector3(5.0,1.3,0.8),Color(0.32,0.19,0.10))
+ for i in range(4):
+  _make_box("ShopShelf",origin+Vector3(-3.7+float(i%2)*7.4,1.8,-3.8+float(i/2)*2.2),Vector3(0.65,2.6,0.45),Color(0.34,0.24,0.15))
+ shop_interior_sign=Label3D.new()
+ shop_interior_sign.text="متجر الحي"
+ shop_interior_sign.font_size=38
+ shop_interior_sign.position=origin+Vector3(0,3.25,-5.72)
+ shop_interior_sign.modulate=Color(0.96,0.84,0.59)
+ add_child(shop_interior_sign)
+
+func _try_enter_shop() -> bool:
+ if inside_shop: return false
+ for entry in shop_entries:
+  var entry_position:Vector3=entry["position"]
+  if player.global_position.distance_to(entry_position)<2.8:
+   shop_return_position=player.global_position
+   active_shop_name=str(entry["name"])
+   inside_shop=true
+   player.global_position=Vector3(80,1.1,3.2)
+   if is_instance_valid(shop_interior_sign):
+    shop_interior_sign.text=active_shop_name
+   dialogue_label.text=_shop_text("enter")+" "+active_shop_name+"\n"+_shop_text("exit_hint")
+   return true
+ return false
+
+func _shop_text(key: String) -> String:
+ var messages={
+  "ar":{"enter":"دخلت إلى","exit":"خرجت من","exit_hint":"اضغط تفاعل مرة أخرى للخروج."},
+  "fr":{"enter":"Vous êtes entré dans","exit":"Vous êtes sorti de","exit_hint":"Appuyez encore sur Interagir pour sortir."},
+  "en":{"enter":"You entered","exit":"You left","exit_hint":"Press Interact again to leave."},
+  "it":{"enter":"Sei entrato in","exit":"Sei uscito da","exit_hint":"Premi di nuovo Interagisci per uscire."},
+  "es":{"enter":"Has entrado en","exit":"Has salido de","exit_hint":"Pulsa Interactuar otra vez para salir."}
+ }
+ return str(messages.get(current_language,messages["ar"]).get(key,key))
 
 func _show_witness_choices() -> void:
  if is_instance_valid(choice_root): choice_root.queue_free()
