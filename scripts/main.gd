@@ -42,6 +42,7 @@ var clock_tick := 0.0
 var weather_tick := 0.0
 var current_weather := "sunny"
 var traffic_signal_lights: Array[MeshInstance3D] = []
+var weather_particles: GPUParticles3D
 
 const TEXTS := {
  "ar":{"start":"ابدأ التحقيق","settings":"الإعدادات","language":"اللغة","quality":"جودة الرسومات","fps":"معدل الإطارات","low":"منخفض","medium":"متوسط","high":"عالٍ","back":"رجوع","intro":"اختفاء رجل الأعمال ياسين المريني. استكشف الشارع وابحث عن الصندوق المشبوه.","interact":"تفاعل","evidence":"جمعت الدليل الأول! افحصه في ملف القضية.","witness":"الشاهد: رأيت سيارة تغادر قرب المتجر. كان على بابها أثر ملصق أزرق.","too_far":"اقترب من الصندوق أو الشاهد أولاً.","found":"الدليل: قصاصة تحمل رمزاً أزرق ورقماً ناقصاً.","gender":"الشخصية","male":"محقق","female":"محققة","sound":"الصوت","on":"تشغيل","off":"إيقاف","controls":"الحركة بالأزرار أسفل اليسار • تفاعل أسفل اليمين","run":"جري","case":"ملف القضية","objective_find":"الهدف: ابحث عن الدليل قرب المتجر.","objective_witness":"الهدف: استجوب الشاهد قرب الزقاق.","objective_done":"اكتمل التحقيق الأولي: تم تسجيل الدليل والإفادة."},
@@ -82,6 +83,8 @@ func _process(delta: float) -> void:
   last_step_position=player.global_position
  if game_started:
   _tick_world_clock(delta)
+  if is_instance_valid(weather_particles) and is_instance_valid(player):
+   weather_particles.global_position=player.global_position+Vector3(0,9,0)
 
 func _ready() -> void:
  _load_settings()
@@ -321,10 +324,50 @@ func _choose_weather(initial: bool) -> void:
  var rng:=RandomNumberGenerator.new()
  rng.randomize()
  current_weather=options[rng.randi_range(0,options.size()-1)]
- if current_weather=="winter":
-  current_weather="windy"
+ _configure_precipitation()
  _apply_day_night()
  _refresh_clock_labels()
+
+func _configure_precipitation() -> void:
+ var should_precipitate=current_weather=="rain" or current_weather=="winter"
+ if not should_precipitate:
+  if is_instance_valid(weather_particles):
+   weather_particles.queue_free()
+   weather_particles=null
+  return
+ if not is_instance_valid(weather_particles):
+  weather_particles=GPUParticles3D.new()
+  weather_particles.name="WeatherParticles"
+  weather_particles.amount=150
+  weather_particles.lifetime=1.6
+  weather_particles.position=Vector3(0,9,0)
+  weather_particles.visibility_aabb=AABB(Vector3(-20,-12,-42),Vector3(40,24,84))
+  var particle_material:=ParticleProcessMaterial.new()
+  particle_material.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+  particle_material.emission_box_extents=Vector3(17,0.2,34)
+  particle_material.direction=Vector3(-0.12,-1.0,0.0) if current_weather=="rain" else Vector3(0.0,-1.0,0.0)
+  particle_material.spread=7.0 if current_weather=="rain" else 22.0
+  particle_material.initial_velocity_min=13.0 if current_weather=="rain" else 2.2
+  particle_material.initial_velocity_max=17.0 if current_weather=="rain" else 4.0
+  particle_material.gravity=Vector3(0,-1.0,0) if current_weather=="rain" else Vector3(0,-0.8,0)
+  weather_particles.process_material=particle_material
+  var quad:=QuadMesh.new()
+  quad.size=Vector2(0.025,0.48) if current_weather=="rain" else Vector2(0.10,0.10)
+  var particle_look:=StandardMaterial3D.new()
+  particle_look.albedo_color=Color(0.65,0.78,0.9,0.72) if current_weather=="rain" else Color(0.96,0.98,1.0,0.92)
+  particle_look.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+  particle_look.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  quad.material=particle_look
+  weather_particles.draw_pass_1=quad
+  add_child(weather_particles)
+ else:
+  var pm:=weather_particles.process_material as ParticleProcessMaterial
+  if pm:
+   pm.direction=Vector3(-0.12,-1.0,0.0) if current_weather=="rain" else Vector3(0.0,-1.0,0.0)
+   pm.initial_velocity_min=13.0 if current_weather=="rain" else 2.2
+   pm.initial_velocity_max=17.0 if current_weather=="rain" else 4.0
+  weather_particles.draw_pass_1.size=Vector2(0.025,0.48) if current_weather=="rain" else Vector2(0.10,0.10)
+ weather_particles.emitting=true
 
 func _animate_traffic_signals() -> void:
  if traffic_signal_lights.is_empty(): return
