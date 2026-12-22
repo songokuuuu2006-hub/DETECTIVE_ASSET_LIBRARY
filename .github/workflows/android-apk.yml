@@ -68,12 +68,8 @@ jobs:
       - name: Import project and verify scripts
         run: godot --headless --editor --path . --import --quit
 
-      - name: Install Android build template into project
-        shell: bash
-        run: timeout 180s godot --headless --editor --path . --install-android-build-template --quit
-
-      - name: Export debug APK
-        run: godot --headless --path . --export-debug "Android" build/DETECTIVE-Black-File-debug.apk
+      - name: Export debug APK with Android build template installation
+        run: godot --headless --path . --install-android-build-template --export-debug "Android" build/DETECTIVE-Black-File-debug.apk
 
       - name: Verify APK artifact
         run: |
