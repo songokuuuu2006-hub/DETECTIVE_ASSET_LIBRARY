@@ -259,7 +259,7 @@ func _interact() -> void:
    dialogue_label.text=tr_text("evidence")+"\n"+tr_text("found")
   else:
    dialogue_label.text=tr_text("found")
- elif player.global_position.distance_to(Vector3(3,0,-13))<3.2:
+ elif player.global_position.distance_to(Vector3(-1,0,-13))<3.2:
   witness_questioned=true
   dialogue_label.text=tr_text("witness")
  else:
