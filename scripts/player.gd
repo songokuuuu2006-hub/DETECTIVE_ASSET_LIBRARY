@@ -13,6 +13,7 @@ var gait_time := 0.0
 var driving_vehicle
 var animation_player: AnimationPlayer
 var active_animation := ""
+var touch_actions: Dictionary = {}
 
 func _ready() -> void:
  var collision := CollisionShape3D.new()
@@ -147,14 +148,20 @@ func exit_vehicle() -> void:
  driving_vehicle=null
  body_visual.visible=true
 
+func set_touch_action(action: String, pressed: bool) -> void:
+ touch_actions[action] = pressed
+
 func _physics_process(delta: float) -> void:
  if is_instance_valid(driving_vehicle):
   global_position=driving_vehicle.global_position+Vector3(0,0.2,0)
   return
  var input_vector := Input.get_vector("move_left","move_right","move_forward","move_back")
+ var touch_vector := Vector2(float(touch_actions.get("move_right",false))-float(touch_actions.get("move_left",false)), float(touch_actions.get("move_back",false))-float(touch_actions.get("move_forward",false)))
+ if touch_vector.length_squared() > 0.0:
+  input_vector = touch_vector.limit_length(1.0)
  var direction := Vector3(input_vector.x,0,input_vector.y).normalized()
  var moving := direction.length()>0.05
- var speed := run_speed if Input.is_action_pressed("run_action") or Input.is_key_pressed(KEY_SHIFT) else walk_speed
+ var speed := run_speed if Input.is_action_pressed("run_action") or Input.is_key_pressed(KEY_SHIFT) or bool(touch_actions.get("run_action",false)) else walk_speed
  if moving:
   velocity.x=direction.x*speed
   velocity.z=direction.z*speed
