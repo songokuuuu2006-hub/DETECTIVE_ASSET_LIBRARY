@@ -1,20 +1,22 @@
 # DETECTIVE — الملف الأسود
-**UMARUX • Android 3D investigation game**
+**UMARUX · Android 3D investigation prototype**
 
-This repository is the working project for DETECTIVE V1.0. It is a native Godot 4 project intended for Android phones in landscape orientation.
+This repository contains the active Godot project for the first DETECTIVE chapter. Target platform: Android phones, landscape orientation, offline-first.
 
-## Current foundation
-- Godot 4 project structure.
-- Procedural 3D prototype scene (temporary greybox assets).
-- Third-person character controller with keyboard and touch controls.
-- Initial title/loading flow and settings menu structure.
-- Five-language UI text catalog (AR, FR, IT, EN, ES).
+## Implemented in the current prototype
+- Procedural 3D street block with road, sidewalks, building shells, shop entrance and clue prop.
+- Third-person player controller.
+- On-screen hold controls for forward/back/left/right and run, plus an interaction button.
+- A first evidence interaction and a witness dialogue trigger.
+- Main menu, language cycling (Arabic, French, English, Italian, Spanish), quality and frame-rate settings.
+- Settings saved locally through Godot ConfigFile.
+- Master audio mute setting.
 
-## Important status
-This is the beginning of development, **not a finished game or APK**. The current scene uses original procedural placeholder geometry. Final character models, detailed Moroccan environments, licensed sound recordings, full story content, Android export configuration, and device testing still need to be completed.
+## Honest development status
+This is a playable greybox foundation, **not a finished commercial-quality game and not an APK**. Human figures are simple capsule/sphere placeholders; there are no final rigged character models, animations, recorded dialogue, street ambience, music, detailed Moroccan assets, full branching story, or Android release build yet. The loading screen is a short scene-initialization display, not a measurement of asset download progress.
 
-## Build
-Open this folder in Godot 4.x. For Android export, configure the Android SDK, JDK, export templates, and an Android export preset before running a release build.
+## Build prerequisites
+Use Godot 4.3 compatible project tools. Android export requires matching Godot export templates, Android SDK, JDK, and a configured Android export preset. Do not publish an APK until CI succeeds and the result has been installed and tested on a physical Android device.
 
 ## Asset and license policy
-Only add assets whose license has been checked and recorded in `ASSET_LICENSES.md`. Do not include ripped assets, copyrighted game audio, or unverified downloads.
+Only add assets whose exact license and source have been checked and recorded in `ASSET_LICENSES.md`. Do not include ripped assets, copyrighted game audio, or unverified downloads.
