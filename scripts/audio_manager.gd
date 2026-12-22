@@ -2,6 +2,11 @@ extends Node
 
 var ambience_player: AudioStreamPlayer
 var effect_player: AudioStreamPlayer
+var crowd_player: AudioStreamPlayer
+var crowd_playback: AudioStreamGeneratorPlayback
+var crowd_frames := 0
+var crowd_phase := 0.0
+var crowd_timer := 3.0
 var ambience_playback: AudioStreamGeneratorPlayback
 var effect_playback: AudioStreamGeneratorPlayback
 var phase := 0.0
@@ -30,6 +35,15 @@ func _ready() -> void:
  add_child(effect_player)
  effect_player.play()
  effect_playback = effect_player.get_stream_playback() as AudioStreamGeneratorPlayback
+ crowd_player=AudioStreamPlayer.new()
+ var crowd_stream:=AudioStreamGenerator.new()
+ crowd_stream.mix_rate=RATE
+ crowd_stream.buffer_length=0.8
+ crowd_player.stream=crowd_stream
+ crowd_player.volume_db=-28.0
+ add_child(crowd_player)
+ crowd_player.play()
+ crowd_playback=crowd_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _process(_delta: float) -> void:
  if ambience_playback == null: return
