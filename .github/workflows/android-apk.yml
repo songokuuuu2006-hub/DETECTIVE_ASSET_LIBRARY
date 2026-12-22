@@ -28,13 +28,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK
+      - name: Install Android SDK packages
         uses: android-actions/setup-android@v3
-
-      - name: Install Android platform packages
-        run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses
+        with:
+          cmdline-tools-version: "12266719"
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+          accept-android-sdk-licenses: true
 
       - name: Install Godot 4.3 and matching export templates
         uses: lihop/setup-godot@v3
